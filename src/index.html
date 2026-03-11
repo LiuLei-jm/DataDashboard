@@ -26,13 +26,20 @@
                 <div class="theme-toggle">
                     <button id="themeToggle" class="theme-button">深色模式</button>
                 </div>
+                <div class="data-management">
+                    <a href="data_management.html" target="_blank" class="data-management-link">数据管理</a>
+                </div>
+                <div class="data-refresh">
+                    <button id="refreshData" class="data-management-link">刷新数据</button>
+                </div>
+                <div class="data-import">
+                    <input type="file" id="importDataFile" accept=".json" style="display: none;">
+                    <button id="loadDataFile" class="data-management-link">从文件加载</button>
+                </div>
                 <div class="time-range">
                     <label for="timeRange">时间范围：</label>
                     <select id="timeRange">
-                        <option value="2026-01">2026年1月</option>
-                        <option value="2026-02">2026年2月</option>
-                        <option value="2026-year">2026年年度</option>
-                        <option value="custom">自定义</option>
+                        <!-- 选项将通过JavaScript动态生成 -->
                     </select>
                     <div class="date-range" id="dateRangeContainer" style="display: none;">
                         <label>日期区间：</label>
@@ -75,18 +82,18 @@
                     <div class="metrics-grid important-metrics">
                         <div class="metric-card important">
                             <h3>接通率</h3>
-                            <div class="metric-value" id="connectionRate">98.76%</div>
+                            <div class="metric-value" id="connectionRate"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
-                                <span id="connectionRateTrend" class="trend-value negative">-0.87%</span>
+                                <span id="connectionRateTrend" class="trend-value negative"></span>
                             </div>
                         </div>
                         <div class="metric-card important">
                             <h3>满意率</h3>
-                            <div class="metric-value" id="satisfactionRate">98.49%</div>
+                            <div class="metric-value" id="satisfactionRate"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
-                                <span id="satisfactionRateTrend" class="trend-value positive">+0.17%</span>
+                                <span id="satisfactionRateTrend" class="trend-value positive"></span>
                             </div>
                         </div>
                     </div>
@@ -98,33 +105,33 @@
                         <h2 class="section-title">客户整体咨询情况</h2>
                         <div class="total-volume">
                             <span class="total-label">咨询服务总量：</span>
-                            <span class="total-value" id="totalConsultation">28982</span>
+                            <span class="total-value" id="totalConsultation"></span>
                         </div>
                     </div>
                     <div class="metrics-grid consultation-metrics">
                         <div class="metric-card">
                             <h3>热线服务量</h3>
-                            <div class="metric-value" id="hotlineService">24239</div>
+                            <div class="metric-value" id="hotlineService"></div>
                         </div>
                         <div class="metric-card">
                             <h3>在线服务量</h3>
-                            <div class="metric-value" id="onlineService">4225</div>
+                            <div class="metric-value" id="onlineService"></div>
                         </div>
                         <div class="metric-card">
                             <h3>留言服务量</h3>
-                            <div class="metric-value" id="messageService">506</div>
+                            <div class="metric-value" id="messageService"></div>
                         </div>
                         <div class="metric-card">
                             <h3>电话保全处理量</h3>
-                            <div class="metric-value" id="insuranceProcessing">290</div>
+                            <div class="metric-value" id="insuranceProcessing"></div>
                         </div>
                         <div class="metric-card">
                             <h3>健康增值服务量</h3>
-                            <div class="metric-value" id="healthService">12</div>
+                            <div class="metric-value" id="healthService"></div>
                         </div>
                         <div class="metric-card">
                             <h3>计算答疑复核量</h3>
-                            <div class="metric-value" id="calculationReview">2984</div>
+                            <div class="metric-value" id="calculationReview"></div>
                         </div>
                     </div>
                     <div class="chart-container">
@@ -138,19 +145,19 @@
                     <div class="metrics-grid staff-metrics">
                         <div class="metric-card">
                             <h3>本职累计作业时长</h3>
-                            <div class="metric-value" id="primaryWorkHours">50%</div>
+                            <div class="metric-value" id="primaryWorkHours"></div>
                         </div>
                         <div class="metric-card">
                             <h3>支援累计作业时长</h3>
-                            <div class="metric-value" id="supportWorkHours">35%</div>
+                            <div class="metric-value" id="supportWorkHours"></div>
                         </div>
                         <div class="metric-card">
                             <h3>培训辅导累计时长</h3>
-                            <div class="metric-value" id="trainingHours">10%</div>
+                            <div class="metric-value" id="trainingHours"></div>
                         </div>
                         <div class="metric-card">
                             <h3>小休累计时长</h3>
-                            <div class="metric-value" id="breakTime">5%</div>
+                            <div class="metric-value" id="breakTime"></div>
                         </div>
                     </div>
                     <div class="chart-container">
@@ -166,36 +173,28 @@
                             <h3>热点问题 1</h3>
                             <div class="metric-value" id="hotTopic1">理赔流程咨询</div>
                             <div class="metric-subtitle">件数</div>
-                            <div class="metric-percentage" id="hotTopic1Count">980</div>
-                            <div class="metric-percentage" id="hotTopic1Percentage">14.5%</div>
+                            <div class="metric-percentage" id="hotTopic1Count"></div>
+                            <div class="metric-percentage" id="hotTopic1Percentage"></div>
                         </div>
                         <div class="metric-card">
                             <h3>热点问题 2</h3>
                             <div class="metric-value" id="hotTopic2">保险条款解释</div>
                             <div class="metric-subtitle">件数</div>
-                            <div class="metric-percentage" id="hotTopic2Count">850</div>
-                            <div class="metric-percentage" id="hotTopic2Percentage">12.5%</div>
+                            <div class="metric-percentage" id="hotTopic2Count"></div>
+                            <div class="metric-percentage" id="hotTopic2Percentage"></div>
                         </div>
                         <div class="metric-card">
                             <h3>热点问题 3</h3>
                             <div class="metric-value" id="hotTopic3">保单查询</div>
                             <div class="metric-subtitle">件数</div>
-                            <div class="metric-percentage" id="hotTopic3Count">720</div>
-                            <div class="metric-percentage" id="hotTopic3Percentage">10.6%</div>
+                            <div class="metric-percentage" id="hotTopic3Count"></div>
+                            <div class="metric-percentage" id="hotTopic3Percentage"></div>
                         </div>
                     </div>
                     <div class="special-issues">
                         <h3>特殊问题</h3>
                         <div class="issue-list">
-                            <div class="issue-item">
-                                <p>1. 客户反映理赔流程复杂，建议简化理赔申请步骤</p>
-                            </div>
-                            <div class="issue-item">
-                                <p>2. 部分客户对保险条款理解存在困难，需要加强宣传和解释</p>
-                            </div>
-                            <div class="issue-item">
-                                <p>3. 热线服务高峰期等待时间较长，建议增加客服人员配置</p>
-                            </div>
+                            <!-- 特殊问题将通过JavaScript动态生成 -->
                         </div>
                     </div>
                 </section>
@@ -210,13 +209,13 @@
                         <h2 class="section-title">视频业务（含信托）</h2>
                         <div class="total-volume">
                             <span class="total-label">视频服务总量：</span>
-                            <span class="total-value" id="videoBusinessTotal">3319</span>
+                            <span class="total-value" id="videoBusinessTotal"></span>
                         </div>
                     </div>
                     <div class="metrics-grid consultation-metrics">
                         <div class="metric-card">
                             <h3>客户端发起量</h3>
-                            <div class="metric-value" id="videoBusinessCustomer">3285</div>
+                            <div class="metric-value" id="videoBusinessCustomer"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="videoBusinessCustomerTrend" class="trend-value">--</span>
@@ -224,7 +223,7 @@
                         </div>
                         <div class="metric-card">
                             <h3>座席端发起量</h3>
-                            <div class="metric-value" id="videoBusinessAgent">34</div>
+                            <div class="metric-value" id="videoBusinessAgent"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="videoBusinessAgentTrend" class="trend-value">--</span>
@@ -242,13 +241,13 @@
                         <h2 class="section-title">审核业务</h2>
                         <div class="total-volume">
                             <span class="total-label">审核服务总量：</span>
-                            <span class="total-value" id="auditTotal">3739</span>
+                            <span class="total-value" id="auditTotal"></span>
                         </div>
                     </div>
                     <div class="metrics-grid consultation-metrics">
                         <div class="metric-card">
                             <h3>人工审核量</h3>
-                            <div class="metric-value" id="auditManual">3457</div>
+                            <div class="metric-value" id="auditManual"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="auditManualTrend" class="trend-value">--</span>
@@ -256,7 +255,7 @@
                         </div>
                         <div class="metric-card">
                             <h3>电子化签名审核量</h3>
-                            <div class="metric-value" id="auditElectronic">282</div>
+                            <div class="metric-value" id="auditElectronic"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="auditElectronicTrend" class="trend-value">--</span>
@@ -274,7 +273,7 @@
                     <div class="metrics-grid consultation-metrics">
                         <div class="metric-card">
                             <h3>工单业务量</h3>
-                            <div class="metric-value" id="twoItemsNewTickets">236</div>
+                            <div class="metric-value" id="twoItemsNewTickets"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="twoItemsNewTicketsTrend" class="trend-value">--</span>
@@ -282,7 +281,7 @@
                         </div>
                         <div class="metric-card">
                             <h3>视频回访量</h3>
-                            <div class="metric-value" id="twoItemsVideoCall">0</div>
+                            <div class="metric-value" id="twoItemsVideoCall"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="twoItemsVideoCallTrend" class="trend-value">--</span>
@@ -297,13 +296,13 @@
                         <h2 class="section-title">异常运维</h2>
                         <div class="total-volume">
                             <span class="total-label">运维完成率：</span>
-                            <span class="total-value" id="maintenanceCompletionRate">100%</span>
+                            <span class="total-value" id="maintenanceCompletionRate"></span>
                         </div>
                     </div>
                     <div class="metrics-grid consultation-metrics">
                         <div class="metric-card">
                             <h3>提交运维量</h3>
-                            <div class="metric-value" id="twoItemsSubmittedMaintenance">18</div>
+                            <div class="metric-value" id="twoItemsSubmittedMaintenance"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="twoItemsSubmittedMaintenanceTrend" class="trend-value">--</span>
@@ -311,7 +310,7 @@
                         </div>
                         <div class="metric-card">
                             <h3>完结运维量</h3>
-                            <div class="metric-value" id="twoItemsCompletedMaintenance">18</div>
+                            <div class="metric-value" id="twoItemsCompletedMaintenance"></div>
                             <div class="metric-trend">
                                 <span class="trend-label">较上月</span>
                                 <span id="twoItemsCompletedMaintenanceTrend" class="trend-value">--</span>
@@ -351,8 +350,17 @@
             <p>© 2026 运营数据看板</p>
         </footer>
     </div>
+    <!-- 数据管理器 -->
+    <script src="dataManager.js"></script>
     <!-- 直接内嵌ECharts库 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <!-- 数据文件（保留作为回退选项） -->
+    <script src="../data/importantMetrics.js"></script>
+    <script src="../data/consultation.js"></script>
+    <script src="../data/staffWorkHours.js"></script>
+    <script src="../data/hotTopics.js"></script>
+    <script src="../data/mobileCounter.js"></script>
+    <script src="../data/staticData.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

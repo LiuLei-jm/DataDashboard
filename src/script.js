@@ -2,6 +2,16 @@
 let currentData = {};
 let isOnline = navigator.onLine;
 
+// 导入数据管理器（如果文件存在）
+let dataManager = null;
+if (typeof DataManager !== 'undefined') {
+    // 确保全局 dataManager 存在
+    if (typeof window.dataManager === 'undefined') {
+        window.dataManager = new DataManager();
+    }
+    dataManager = window.dataManager;
+}
+
 // 颜色配置
 const colors = {
     primary: '#1890ff',
@@ -12,213 +22,96 @@ const colors = {
     chartColors: ['#1890ff', '#52c41a', '#faad14', '#f5222d', '#722ed1', '#13c2c2', '#fa8c16', '#eb2f96', '#a0d911', '#fa541c']
 };
 
-// 静态数据
-const staticData = {
-    "2026-01": {
-        importantMetrics: {
-            connectionRate: { value: 99.63, trend: 0.0 },
-            satisfactionRate: { value: 98.32, trend: 0.0 }
-        },
-        consultation: {
-            total: 40548,
-            hotline: 35041,
-            online: 4953,
-            message: 543,
-            insuranceProcessing: 454,
-            healthService: 11,
-            calculationReview: 2973
-        },
-        staffWorkHours: {
-            totalStaff: 40,
-            primaryWork: 50,
-            supportWork: 35,
-            training: 10,
-            breakTime: 5
-        },
-        hotTopics: [
-            { name: '理赔流程咨询', count: 1250, percentage: 15.2 },
-            { name: '保险条款解释', count: 1020, percentage: 12.3 },
-            { name: '保费缴纳方式', count: 890, percentage: 10.7 }
-        ],
-        mobileCounter: {
-            total: 7330,
-            videoBusiness: {
-                customerInitiated: 3285,
-                agentInitiated: 34
-            },
-            audit: {
-                manualAudit: 3457,
-                electronicSignatureAudit: 282
-            },
-            twoItems: {
-                newTickets: 236,
-                video回访: 0,
-                submittedMaintenance: 18,
-                completedMaintenance: 18
-            }
-        }
-    },
-    "2026-02": {
-        importantMetrics: {
-            connectionRate: { value: 98.76, trend: -0.87 },
-            satisfactionRate: { value: 98.49, trend: 0.17 }
-        },
-        consultation: {
-            total: 28982,
-            hotline: 24239,
-            online: 4225,
-            message: 506,
-            insuranceProcessing: 290,
-            healthService: 12,
-            calculationReview: 2984
-        },
-        staffWorkHours: {
-            totalStaff: 40,
-            primaryWork: 50,
-            supportWork: 35,
-            training: 10,
-            breakTime: 5
-        },
-        hotTopics: [
-            { name: '理赔流程咨询', count: 980, percentage: 14.5 },
-            { name: '保险条款解释', count: 850, percentage: 12.5 },
-            { name: '保单查询', count: 720, percentage: 10.6 }
-        ],
-        mobileCounter: {
-            total: 5967,
-            videoBusiness: {
-                customerInitiated: 2970,
-                agentInitiated: 16
-            },
-            audit: {
-                manualAudit: 2630,
-                electronicSignatureAudit: 160
-            },
-            twoItems: {
-                newTickets: 150,
-                video回访: 0,
-                submittedMaintenance: 23,
-                completedMaintenance: 18
-            }
-        }
-    },
-    "2026-year": {
-        importantMetrics: {
-            connectionRate: { value: 99.27, trend: 0.0 },
-            satisfactionRate: { value: 98.39, trend: 0.0 }
-        },
-        consultation: {
-            total: 69530,
-            hotline: 59280,
-            online: 9178,
-            message: 1049,
-            insuranceProcessing: 744,
-            healthService: 23,
-            calculationReview: 5957
-        },
-        staffWorkHours: {
-            totalStaff: 40,
-            primaryWork: 50,
-            supportWork: 35,
-            training: 10,
-            breakTime: 5
-        },
-        hotTopics: [
-            { name: '理赔流程咨询', count: 2230, percentage: 14.9 },
-            { name: '保险条款解释', count: 1870, percentage: 12.5 },
-            { name: '保费缴纳方式', count: 1610, percentage: 10.7 }
-        ],
-        mobileCounter: {
-            total: 13297,
-            videoBusiness: {
-                customerInitiated: 6255,
-                agentInitiated: 50
-            },
-            audit: {
-                manualAudit: 6087,
-                electronicSignatureAudit: 442
-            },
-            twoItems: {
-                newTickets: 386,
-                video回访: 0,
-                submittedMaintenance: 41,
-                completedMaintenance: 36
-            }
-        }
-    }
-};
-
 // 初始化函数
 function init() {
-    console.log('开始初始化看板');
-    
+    // 检查数据是否已加载，如果没有，则延迟初始化
+    if (!window.staticData || Object.keys(window.staticData).length === 0) {
+        console.log('数据尚未加载完成，延迟初始化...');
+        setTimeout(init, 100); // 100ms后重试 - increased from 50ms
+        return;
+    }
+
+    // Additional check: make sure specialIssues exist in at least one time period
+    let hasSpecialIssues = false;
+    for (const period in window.staticData) {
+        if (window.staticData[period] && window.staticData[period].specialIssues) {
+            hasSpecialIssues = true;
+            break;
+        }
+    }
+
+    if (!hasSpecialIssues) {
+        console.log('特殊问题数据不存在，延迟初始化...');
+        setTimeout(init, 100);
+        return;
+    }
+
+    //console.log('开始初始化看板');
+
     // 加载保存的主题
     loadSavedTheme();
-    console.log('主题加载完成');
-    
+    //console.log('主题加载完成');
+
     // 初始化时间范围选择器
     initTimeRangeSelector();
-    console.log('时间范围选择器初始化完成');
-    
+    //console.log('时间范围选择器初始化完成');
+
     // 加载初始数据
     loadData('2026-02'); // 默认加载最近的月份数据
-    console.log('初始数据加载完成:', currentData);
-    
+
     // 初始化路由
     initRouter();
-    console.log('路由初始化完成');
-    
+
     // 更新指标
     updateMetrics();
-    console.log('指标更新完成');
-    
+
     // 绑定事件监听器
     bindEventListeners();
-    console.log('事件监听器绑定完成');
-    
+    //console.log('事件监听器绑定完成');
+
     // 监控网络状态
     monitorNetworkStatus();
-    console.log('网络状态监控启动');
-    
+    //console.log('网络状态监控启动');
+
     // 页面可见性API
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    console.log('页面可见性API绑定完成');
-    
+    //console.log('页面可见性API绑定完成');
+
     // 检查ECharts是否加载完成
-    console.log('检查ECharts是否加载:', typeof echarts !== 'undefined');
+    //console.log('检查ECharts是否加载:', typeof echarts !== 'undefined');
     if (typeof echarts !== 'undefined') {
         // 更新图表（直接在函数内部初始化图表）
-        console.log('开始更新图表数据');
+        //console.log('开始更新图表数据');
         try {
             updateCharts();
-            console.log('图表数据更新完成');
+            //console.log('图表数据更新完成');
         } catch (error) {
             console.error('图表更新失败:', error);
             // 使用降级方案
-            console.log('使用降级方案显示图表');
+            //console.log('使用降级方案显示图表');
             useFallbackCharts();
         }
     } else {
-        console.log('ECharts未加载，等待1秒后重试');
+        //console.log('ECharts未加载，等待1秒后重试');
         // 等待ECharts加载
         setTimeout(() => {
-            console.log('重试检查ECharts:', typeof echarts !== 'undefined');
+            //console.log('重试检查ECharts:', typeof echarts !== 'undefined');
             if (typeof echarts !== 'undefined') {
                 // 更新图表（直接在函数内部初始化图表）
-                console.log('开始更新图表数据');
+                //console.log('开始更新图表数据');
                 try {
                     updateCharts();
-                    console.log('图表数据更新完成');
+                    //console.log('图表数据更新完成');
                 } catch (error) {
                     console.error('图表更新失败:', error);
                     // 使用降级方案
-                    console.log('使用降级方案显示图表');
+                    //console.log('使用降级方案显示图表');
                     useFallbackCharts();
                 }
             } else {
                 console.error('ECharts库加载失败');
                 // ECharts不可用时，使用降级方案
-                console.log('使用降级方案显示图表');
+                //console.log('使用降级方案显示图表');
                 useFallbackCharts();
             }
         }, 1000);
@@ -247,7 +140,7 @@ function handleRoute() {
     const currentPage = document.getElementById(hash);
     if (currentPage) {
         currentPage.classList.add('active');
-        console.log('页面切换成功:', hash);
+        //console.log('页面切换成功:', hash);
     } else {
         console.error('目标页面不存在:', hash);
     }
@@ -270,14 +163,77 @@ function handleRoute() {
 function initTimeRangeSelector() {
     const timeRangeSelect = document.getElementById('timeRange');
     if (timeRangeSelect) {
-        // 设置默认值为最近的月份
-        timeRangeSelect.value = '2026-02';
+        // 清空现有选项
+        timeRangeSelect.innerHTML = '';
+
+        // 根据数据管理器或静态数据动态生成选项
+        if (dataManager) {
+            const periods = dataManager.getTimePeriods();
+            periods.forEach(period => {
+                const option = document.createElement('option');
+                option.value = period;
+                option.textContent = formatTimePeriodLabel(period);
+                timeRangeSelect.appendChild(option);
+            });
+        } else {
+            // 回退到初始静态数据
+            const staticPeriods = Object.keys(window.staticData || {}).sort();
+            staticPeriods.forEach(period => {
+                const option = document.createElement('option');
+                option.value = period;
+                option.textContent = formatTimePeriodLabel(period);
+                timeRangeSelect.appendChild(option);
+            });
+        }
+
+        // 添加自定义选项
+        const customOption = document.createElement('option');
+        customOption.value = 'custom';
+        customOption.textContent = '自定义';
+        timeRangeSelect.appendChild(customOption);
+
+        // 设置默认值为最新的时间范围
+        const periods = dataManager ? dataManager.getTimePeriods() : Object.keys(window.staticData || {});
+        if (periods.length > 0) {
+            timeRangeSelect.value = periods[periods.length - 1]; // 最新的时间范围
+        }
     }
+}
+
+// 格式化时间范围标签
+function formatTimePeriodLabel(period) {
+    if (period === '2026-year') {
+        return '2026年年度';
+    } else if (period === 'custom') {
+        return '自定义';
+    } else if (period.includes('-')) {
+        const [year, month] = period.split('-');
+        if (month === 'year') {
+            return `${year}年年度`;
+        } else {
+            return `${year}年${month}月`;
+        }
+    }
+    return period;
 }
 
 // 加载数据
 function loadData(timeKey) {
-    currentData = staticData[timeKey] || staticData['2026-02'];
+    // 优先使用动态数据管理器
+    if (dataManager) {
+        const data = dataManager.getDataByPeriod(timeKey);
+        if (data) {
+            currentData = data;
+        } else {
+            // 如果指定时间范围没有数据，使用默认数据
+            const periods = dataManager.getTimePeriods();
+            const defaultPeriod = periods.length > 0 ? periods[periods.length - 1] : '2026-02';
+            currentData = dataManager.getDataByPeriod(defaultPeriod) || {};
+        }
+    } else {
+        // 回退到静态数据
+        currentData = window.staticData[timeKey] || window.staticData['2026-02'] || {};
+    }
     currentData.timeKey = timeKey;
 }
 
@@ -312,16 +268,16 @@ function updateMetrics() {
     
     // 更新咨询服务指标
     if (document.getElementById('totalConsultation')) {
-        document.getElementById('totalConsultation').textContent = currentData.consultation.total;
+        document.getElementById('totalConsultation').textContent = currentData.consultation.totalConsultation;
     }
     if (document.getElementById('hotlineService')) {
-        document.getElementById('hotlineService').textContent = currentData.consultation.hotline;
+        document.getElementById('hotlineService').textContent = currentData.consultation.hotlineService;
     }
     if (document.getElementById('onlineService')) {
-        document.getElementById('onlineService').textContent = currentData.consultation.online;
+        document.getElementById('onlineService').textContent = currentData.consultation.onlineService;
     }
     if (document.getElementById('messageService')) {
-        document.getElementById('messageService').textContent = currentData.consultation.message;
+        document.getElementById('messageService').textContent = currentData.consultation.messageService;
     }
     if (document.getElementById('insuranceProcessing')) {
         document.getElementById('insuranceProcessing').textContent = currentData.consultation.insuranceProcessing;
@@ -332,26 +288,29 @@ function updateMetrics() {
     if (document.getElementById('calculationReview')) {
         document.getElementById('calculationReview').textContent = currentData.consultation.calculationReview;
     }
-    
+
     // 更新人员工时指标
     if (document.getElementById('primaryWorkHours')) {
-        document.getElementById('primaryWorkHours').textContent = `${currentData.staffWorkHours.primaryWork}%`;
+        document.getElementById('primaryWorkHours').textContent = `${currentData.staffWorkHours.primaryWorkHours.value}%`;
     }
     if (document.getElementById('supportWorkHours')) {
-        document.getElementById('supportWorkHours').textContent = `${currentData.staffWorkHours.supportWork}%`;
+        document.getElementById('supportWorkHours').textContent = `${currentData.staffWorkHours.supportWorkHours.value}%`;
     }
     if (document.getElementById('trainingHours')) {
-        document.getElementById('trainingHours').textContent = `${currentData.staffWorkHours.training}%`;
+        document.getElementById('trainingHours').textContent = `${currentData.staffWorkHours.trainingHours.value}%`;
     }
     if (document.getElementById('breakTime')) {
-        document.getElementById('breakTime').textContent = `${currentData.staffWorkHours.breakTime}%`;
+        document.getElementById('breakTime').textContent = `${currentData.staffWorkHours.breakTime.value}%`;
     }
-    
+
     // 更新热点问题
     if (document.getElementById('hotTopic1')) {
         updateHotTopics();
     }
-    
+
+    // 更新特殊问题
+    updateSpecialIssues();
+
     // 更新移动柜面数据
     updateMobileCounterData();
 }
@@ -359,19 +318,68 @@ function updateMetrics() {
 // 更新热点问题
 function updateHotTopics() {
     const hotTopics = currentData.hotTopics;
-    for (let i = 0; i < 3; i++) {
-        if (hotTopics[i]) {
-            if (document.getElementById(`hotTopic${i+1}`)) {
-                document.getElementById(`hotTopic${i+1}`).textContent = hotTopics[i].name;
-            }
-            if (document.getElementById(`hotTopic${i+1}Count`)) {
-                document.getElementById(`hotTopic${i+1}Count`).textContent = hotTopics[i].count;
-            }
-            if (document.getElementById(`hotTopic${i+1}Percentage`)) {
-                document.getElementById(`hotTopic${i+1}Percentage`).textContent = `${hotTopics[i].percentage}%`;
-            }
+    if (hotTopics.hotTopic1) {
+        if (document.getElementById('hotTopic1')) {
+            document.getElementById('hotTopic1').textContent = hotTopics.hotTopic1.title;
+        }
+        if (document.getElementById('hotTopic1Count')) {
+            document.getElementById('hotTopic1Count').textContent = hotTopics.hotTopic1.count;
+        }
+        if (document.getElementById('hotTopic1Percentage')) {
+            document.getElementById('hotTopic1Percentage').textContent = hotTopics.hotTopic1.percentage;
         }
     }
+    if (hotTopics.hotTopic2) {
+        if (document.getElementById('hotTopic2')) {
+            document.getElementById('hotTopic2').textContent = hotTopics.hotTopic2.title;
+        }
+        if (document.getElementById('hotTopic2Count')) {
+            document.getElementById('hotTopic2Count').textContent = hotTopics.hotTopic2.count;
+        }
+        if (document.getElementById('hotTopic2Percentage')) {
+            document.getElementById('hotTopic2Percentage').textContent = hotTopics.hotTopic2.percentage;
+        }
+    }
+    if (hotTopics.hotTopic3) {
+        if (document.getElementById('hotTopic3')) {
+        document.getElementById('hotTopic3').textContent = hotTopics.hotTopic3.title;
+        }
+        if (document.getElementById('hotTopic3Count')) {
+            document.getElementById('hotTopic3Count').textContent = hotTopics.hotTopic3.count;
+        }
+        if (document.getElementById('hotTopic3Percentage')) {
+            document.getElementById('hotTopic3Percentage').textContent = hotTopics.hotTopic3.percentage;
+        }
+    }
+}
+
+// 更新特殊问题
+function updateSpecialIssues() {
+    // Add null checks for safety
+    if (!currentData || !currentData.specialIssues || !Array.isArray(currentData.specialIssues)) {
+        return;
+    }
+
+    // Find the issue list element
+    const issueListElement = document.querySelector('.issue-list');
+    if (!issueListElement) {
+        return;
+    }
+
+    // 清空现有的问题列表
+    issueListElement.innerHTML = '';
+
+    // 添加新的问题
+    currentData.specialIssues.forEach((issue, index) => {
+        const issueItem = document.createElement('div');
+        issueItem.className = 'issue-item';
+
+        const issuePara = document.createElement('p');
+        issuePara.textContent = `${index + 1}. ${issue}`;
+
+        issueItem.appendChild(issuePara);
+        issueListElement.appendChild(issueItem);
+    });
 }
 
 // 更新单个指标
@@ -430,12 +438,12 @@ function updateMetric(id, value, trend, suffix) {
 
 // 更新图表
 function updateCharts() {
-    console.log('开始更新图表');
+    //console.log('开始更新图表');
     if (typeof echarts !== 'undefined') {
         try {
             // 更新咨询服务分布图表
             if (document.getElementById('consultationChart')) {
-                console.log('更新咨询服务分布图表');
+                //console.log('更新咨询服务分布图表');
                 const chartElement = document.getElementById('consultationChart');
                 
                 // 确保图表容器有正确的尺寸
@@ -446,9 +454,9 @@ function updateCharts() {
                 const backgroundColor = getCurrentBackgroundColor();
                 
                 const consultationData = [
-                    { name: '热线服务', value: currentData.consultation.hotline },
-                    { name: '在线服务', value: currentData.consultation.online },
-                    { name: '留言服务', value: currentData.consultation.message },
+                    { name: '热线服务', value: currentData.consultation.hotlineService },
+                    { name: '在线服务', value: currentData.consultation.onlineService },
+                    { name: '留言服务', value: currentData.consultation.messageService },
                     { name: '电话保全处理', value: currentData.consultation.insuranceProcessing },
                     { name: '健康增值服务', value: currentData.consultation.healthService },
                     { name: '计算答疑复核', value: currentData.consultation.calculationReview }
@@ -538,15 +546,15 @@ function updateCharts() {
                 // 调整图表大小以适应容器
                 setTimeout(() => {
                     consultationChart.resize();
-                    console.log('咨询服务分布图表大小调整完成');
+                    //console.log('咨询服务分布图表大小调整完成');
                 }, 100);
                 
-                console.log('咨询服务分布图表更新完成');
+                //console.log('咨询服务分布图表更新完成');
             }
             
             // 更新人员工时分布图表
             if (document.getElementById('staffWorkHoursChart')) {
-                console.log('更新人员工时分布图表');
+                //console.log('更新人员工时分布图表');
                 const chartElement = document.getElementById('staffWorkHoursChart');
                 
                 // 确保图表容器有正确的尺寸
@@ -557,10 +565,10 @@ function updateCharts() {
                 const backgroundColor = getCurrentBackgroundColor();
                 
                 const staffWorkHoursData = [
-                    { name: '本职累计作业时长', value: currentData.staffWorkHours.primaryWork },
-                    { name: '支援累计作业时长', value: currentData.staffWorkHours.supportWork },
-                    { name: '培训辅导累计时长', value: currentData.staffWorkHours.training },
-                    { name: '小休累计时长', value: currentData.staffWorkHours.breakTime }
+                    { name: '本职累计作业时长', value: currentData.staffWorkHours.primaryWorkHours.value },
+                    { name: '支援累计作业时长', value: currentData.staffWorkHours.supportWorkHours.value },
+                    { name: '培训辅导累计时长', value: currentData.staffWorkHours.trainingHours.value },
+                    { name: '小休累计时长', value: currentData.staffWorkHours.breakTime.value }
                 ];
                 
                 // 先销毁可能存在的实例
@@ -637,25 +645,23 @@ function updateCharts() {
                 // 调整图表大小以适应容器
                 setTimeout(() => {
                     staffWorkHoursChart.resize();
-                    console.log('人员工时分布图表大小调整完成');
+                    //console.log('人员工时分布图表大小调整完成');
                 }, 100);
                 
-                console.log('人员工时分布图表更新完成');
+                //console.log('人员工时分布图表更新完成');
             }
             
             // 更新咨询服务趋势图表
             if (document.getElementById('consultationTrendChart')) {
-                console.log('更新咨询服务趋势图表');
+                //console.log('更新咨询服务趋势图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
                 
-                const trendData = [
-                    { month: '1月', value: 40548 },
-                    { month: '2月', value: 28982 },
-                    { month: '3月', value: 35000 },
-                    { month: '4月', value: 38000 },
-                    { month: '5月', value: 42000 },
-                    { month: '6月', value: 45000 }
+                // Use dynamic consultation data if available, otherwise use default
+                const trendData = currentData.consultation.consultationData || [
+                    { month: '1月', value: currentData.consultation.hotlineService },
+                    { month: '2月', value: currentData.consultation.onlineService },
+                    { month: '3月', value: currentData.consultation.messageService }
                 ];
                 
                 const consultationTrendChart = echarts.init(document.getElementById('consultationTrendChart'));
@@ -718,12 +724,12 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('咨询服务趋势图表更新完成');
+                //console.log('咨询服务趋势图表更新完成');
             }
             
             // 更新人员绩效图表
             if (document.getElementById('staffPerformanceChart')) {
-                console.log('更新人员绩效图表');
+                //console.log('更新人员绩效图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
                 
@@ -796,19 +802,20 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('人员绩效图表更新完成');
+                //console.log('人员绩效图表更新完成');
             }
             
             // 更新热点问题图表
             if (document.getElementById('hotTopicsChart')) {
-                console.log('更新热点问题图表');
+                //console.log('更新热点问题图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
                 
-                const hotTopicsData = currentData.hotTopics.map(topic => ({
-                    name: topic.name,
-                    value: topic.count
-                }));
+                const hotTopicsData = [
+                    { name: currentData.hotTopics.hotTopic1.title, value: currentData.hotTopics.hotTopic1.count },
+                    { name: currentData.hotTopics.hotTopic2.title, value: currentData.hotTopics.hotTopic2.count },
+                    { name: currentData.hotTopics.hotTopic3.title, value: currentData.hotTopics.hotTopic3.count }
+                ];
                 
                 const hotTopicsChart = echarts.init(document.getElementById('hotTopicsChart'));
                 hotTopicsChart.setOption({
@@ -854,22 +861,23 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('热点问题图表更新完成');
+                //console.log('热点问题图表更新完成');
             }
             
             // 更新运营作业中心图表
             if (document.getElementById('operationTypeChart')) {
-                console.log('更新运营作业中心图表');
+                //console.log('更新运营作业中心图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const operationTypeData = [
+
+                const operationTypeData = currentData.operationTypeData && currentData.operationTypeData.data ?
+                    currentData.operationTypeData.data : [
                     { name: '理赔', value: 30 },
                     { name: '保全', value: 25 },
                     { name: '续期', value: 20 },
                     { name: '其他', value: 25 }
                 ];
-                
+
                 const operationTypeChart = echarts.init(document.getElementById('operationTypeChart'));
                 operationTypeChart.setOption({
                     color: colors.chartColors,
@@ -914,16 +922,17 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('运营作业中心图表更新完成');
+                //console.log('运营作业中心图表更新完成');
             }
             
             // 更新回访图表
             if (document.getElementById('callbackChart')) {
-                console.log('更新回访图表');
+                //console.log('更新回访图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const callbackData = [
+
+                const callbackData = currentData.callbackData && currentData.callbackData.data ?
+                    currentData.callbackData.data : [
                     { month: '1月', value: 1200 },
                     { month: '2月', value: 1500 },
                     { month: '3月', value: 1800 },
@@ -931,7 +940,7 @@ function updateCharts() {
                     { month: '5月', value: 2000 },
                     { month: '6月', value: 2200 }
                 ];
-                
+
                 const callbackChart = echarts.init(document.getElementById('callbackChart'));
                 callbackChart.setOption({
                     color: colors.chartColors,
@@ -992,16 +1001,17 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('回访图表更新完成');
+                //console.log('回访图表更新完成');
             }
             
             // 更新双录图表
             if (document.getElementById('doubleRecordingChart')) {
-                console.log('更新双录图表');
+                //console.log('更新双录图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const doubleRecordingData = [
+
+                const doubleRecordingData = currentData.doubleRecordingData && currentData.doubleRecordingData.data ?
+                    currentData.doubleRecordingData.data : [
                     { month: '1月', value: 800 },
                     { month: '2月', value: 900 },
                     { month: '3月', value: 1100 },
@@ -1009,7 +1019,7 @@ function updateCharts() {
                     { month: '5月', value: 1200 },
                     { month: '6月', value: 1300 }
                 ];
-                
+
                 const doubleRecordingChart = echarts.init(document.getElementById('doubleRecordingChart'));
                 doubleRecordingChart.setOption({
                     color: colors.chartColors,
@@ -1070,34 +1080,33 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('双录图表更新完成');
+                //console.log('双录图表更新完成');
             }
             
             // 更新移动柜面图表
             // 视频业务图表
-            if (document.getElementById('videoBusinessChart')) {
-                console.log('更新视频业务图表');
+            if (document.getElementById('videoBusinessChart') && currentData.mobileCounter) {
+                //console.log('更新视频业务图表');
                 const chartElement = document.getElementById('videoBusinessChart');
-                
+
                 // 确保图表容器有正确的尺寸
                 chartElement.style.width = '100%';
                 chartElement.style.height = '400px';
-                
+
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                // 准备视频业务数据
+
+                // 准备视频业务数据 - 使用当前数据
                 const videoBusinessData = [
-                    { month: '1月', 客户端发起: staticData['2026-01'].mobileCounter.videoBusiness.customerInitiated, 座席端发起: staticData['2026-01'].mobileCounter.videoBusiness.agentInitiated },
-                    { month: '2月', 客户端发起: staticData['2026-02'].mobileCounter.videoBusiness.customerInitiated, 座席端发起: staticData['2026-02'].mobileCounter.videoBusiness.agentInitiated }
+                    { month: '1月', 客户端发起: currentData.mobileCounter.videoBusinessCustomer, 座席端发起: currentData.mobileCounter.videoBusinessAgent }
                 ];
-                
+
                 // 先销毁可能存在的实例
                 const existingChart = echarts.getInstanceByDom(chartElement);
                 if (existingChart) {
                     existingChart.dispose();
                 }
-                
+
                 const videoBusinessChart = echarts.init(chartElement);
                 videoBusinessChart.setOption({
                     color: colors.chartColors,
@@ -1172,40 +1181,39 @@ function updateCharts() {
                         }
                     ]
                 });
-                
+
                 // 调整图表大小以适应容器
                 setTimeout(() => {
                     videoBusinessChart.resize();
-                    console.log('视频业务图表大小调整完成');
+                    //console.log('视频业务图表大小调整完成');
                 }, 100);
-                
-                console.log('视频业务图表更新完成');
+
+                //console.log('视频业务图表更新完成');
             }
             
             // 审核业务图表
-            if (document.getElementById('auditChart')) {
-                console.log('更新审核业务图表');
+            if (document.getElementById('auditChart') && currentData.mobileCounter) {
+                //console.log('更新审核业务图表');
                 const chartElement = document.getElementById('auditChart');
-                
+
                 // 确保图表容器有正确的尺寸
                 chartElement.style.width = '100%';
                 chartElement.style.height = '400px';
-                
+
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                // 准备审核业务数据
+
+                // 准备审核业务数据 - 使用当前数据
                 const auditData = [
-                    { month: '1月', 人工审核: staticData['2026-01'].mobileCounter.audit.manualAudit, 电子化签名审核: staticData['2026-01'].mobileCounter.audit.electronicSignatureAudit },
-                    { month: '2月', 人工审核: staticData['2026-02'].mobileCounter.audit.manualAudit, 电子化签名审核: staticData['2026-02'].mobileCounter.audit.electronicSignatureAudit }
+                    { month: '1月', 人工审核: currentData.mobileCounter.auditManual, 电子化签名审核: currentData.mobileCounter.auditElectronic }
                 ];
-                
+
                 // 先销毁可能存在的实例
                 const existingChart = echarts.getInstanceByDom(chartElement);
                 if (existingChart) {
                     existingChart.dispose();
                 }
-                
+
                 const auditChart = echarts.init(chartElement);
                 auditChart.setOption({
                     color: colors.chartColors,
@@ -1280,46 +1288,43 @@ function updateCharts() {
                         }
                     ]
                 });
-                
+
                 // 调整图表大小以适应容器
                 setTimeout(() => {
                     auditChart.resize();
-                    console.log('审核业务图表大小调整完成');
+                    //console.log('审核业务图表大小调整完成');
                 }, 100);
-                
-                console.log('审核业务图表更新完成');
+
+                //console.log('审核业务图表更新完成');
             }
             
             // 运维完成率图表
-            if (document.getElementById('maintenanceChart')) {
-                console.log('更新运维完成率图表');
+            if (document.getElementById('maintenanceChart') && currentData.mobileCounter &&
+                currentData.mobileCounter.twoItemsSubmittedMaintenance && currentData.mobileCounter.twoItemsSubmittedMaintenance > 0) {
+                //console.log('更新运维完成率图表');
                 const chartElement = document.getElementById('maintenanceChart');
-                
+
                 // 确保图表容器有正确的尺寸
                 chartElement.style.width = '100%';
                 chartElement.style.height = '400px';
-                
+
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                // 计算运维完成率
-                const maintenanceRate1 = (staticData['2026-01'].mobileCounter.twoItems.completedMaintenance / staticData['2026-01'].mobileCounter.twoItems.submittedMaintenance * 100).toFixed(2);
-                const maintenanceRate2 = (staticData['2026-02'].mobileCounter.twoItems.completedMaintenance / staticData['2026-02'].mobileCounter.twoItems.submittedMaintenance * 100).toFixed(2);
-                const maintenanceRateYear = (staticData['2026-year'].mobileCounter.twoItems.completedMaintenance / staticData['2026-year'].mobileCounter.twoItems.submittedMaintenance * 100).toFixed(2);
-                
+
+                // 计算运维完成率 - 使用当前数据
+                const maintenanceRate = (currentData.mobileCounter.twoItemsCompletedMaintenance / currentData.mobileCounter.twoItemsSubmittedMaintenance * 100).toFixed(2);
+
                 // 准备运维数据
                 const maintenanceData = [
-                    { month: '1月', 完成率: parseFloat(maintenanceRate1) },
-                    { month: '2月', 完成率: parseFloat(maintenanceRate2) },
-                    { month: '年度', 完成率: parseFloat(maintenanceRateYear) }
+                    { month: '1月', 完成率: parseFloat(maintenanceRate) }
                 ];
-                
+
                 // 先销毁可能存在的实例
                 const existingChart = echarts.getInstanceByDom(chartElement);
                 if (existingChart) {
                     existingChart.dispose();
                 }
-                
+
                 const maintenanceChart = echarts.init(chartElement);
                 maintenanceChart.setOption({
                     color: colors.chartColors,
@@ -1394,23 +1399,24 @@ function updateCharts() {
                         }
                     ]
                 });
-                
+
                 // 调整图表大小以适应容器
                 setTimeout(() => {
                     maintenanceChart.resize();
-                    console.log('运维完成率图表大小调整完成');
+                    //console.log('运维完成率图表大小调整完成');
                 }, 100);
-                
-                console.log('运维完成率图表更新完成');
+
+                //console.log('运维完成率图表更新完成');
             }
             
             // 更新续期图表
             if (document.getElementById('renewalChart')) {
-                console.log('更新续期图表');
+                //console.log('更新续期图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const renewalData = [
+
+                const renewalData = currentData.renewalData && currentData.renewalData.data ?
+                    currentData.renewalData.data : [
                     { month: '1月', value: 1500 },
                     { month: '2月', value: 1800 },
                     { month: '3月', value: 2000 },
@@ -1418,7 +1424,7 @@ function updateCharts() {
                     { month: '5月', value: 2200 },
                     { month: '6月', value: 2500 }
                 ];
-                
+
                 const renewalChart = echarts.init(document.getElementById('renewalChart'));
                 renewalChart.setOption({
                     color: colors.chartColors,
@@ -1479,16 +1485,17 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('续期图表更新完成');
+                //console.log('续期图表更新完成');
             }
             
             // 更新保全图表
             if (document.getElementById('preservationChart')) {
-                console.log('更新保全图表');
+                //console.log('更新保全图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const preservationData = [
+
+                const preservationData = currentData.preservationData && currentData.preservationData.data ?
+                    currentData.preservationData.data : [
                     { month: '1月', value: 1000 },
                     { month: '2月', value: 1200 },
                     { month: '3月', value: 1300 },
@@ -1496,7 +1503,7 @@ function updateCharts() {
                     { month: '5月', value: 1400 },
                     { month: '6月', value: 1500 }
                 ];
-                
+
                 const preservationChart = echarts.init(document.getElementById('preservationChart'));
                 preservationChart.setOption({
                     color: colors.chartColors,
@@ -1557,20 +1564,21 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('保全图表更新完成');
+                //console.log('保全图表更新完成');
             }
             
             // 更新咨诉图表
             if (document.getElementById('consultationComplaintChart')) {
-                console.log('更新咨诉图表');
+                //console.log('更新咨诉图表');
                 const textColor = getCurrentTextColor();
                 const backgroundColor = getCurrentBackgroundColor();
-                
-                const consultationComplaintData = [
+
+                const consultationComplaintData = currentData.consultationComplaintData && currentData.consultationComplaintData.data ?
+                    currentData.consultationComplaintData.data : [
                     { name: '咨询', value: 90 },
                     { name: '投诉', value: 10 }
                 ];
-                
+
                 const consultationComplaintChart = echarts.init(document.getElementById('consultationComplaintChart'));
                 consultationComplaintChart.setOption({
                     color: colors.chartColors,
@@ -1615,20 +1623,20 @@ function updateCharts() {
                         }
                     ]
                 });
-                console.log('咨诉图表更新完成');
+                //console.log('咨诉图表更新完成');
             }
         } catch (error) {
             console.error('更新图表失败:', error);
             // 使用降级方案
-            console.log('使用降级方案显示图表');
+            //console.log('使用降级方案显示图表');
             useFallbackCharts();
         }
     } else {
         // ECharts不可用时，使用降级方案
-        console.log('ECharts不可用，使用降级方案显示图表');
+        //console.log('ECharts不可用，使用降级方案显示图表');
         useFallbackCharts();
     }
-    console.log('图表更新完成');
+    //console.log('图表更新完成');
 }
 
 // 绑定事件监听器
@@ -1652,6 +1660,80 @@ function bindEventListeners() {
     if (document.getElementById('saveData')) {
         document.getElementById('saveData').addEventListener('click', saveData);
     }
+
+    // 数据刷新按钮事件
+    if (document.getElementById('refreshData')) {
+        document.getElementById('refreshData').addEventListener('click', function() {
+            // 重新加载当前时间范围的数据（强制从数据管理器获取最新数据）
+            const timeRangeSelect = document.getElementById('timeRange');
+            if (timeRangeSelect && timeRangeSelect.value) {
+                loadData(timeRangeSelect.value);
+                updateMetrics();
+                updateCharts();
+            } else {
+                // 如果没有选择时间范围，尝试加载默认数据
+                loadData('2026-02');
+                updateMetrics();
+                updateCharts();
+            }
+        });
+    }
+
+    // 从文件加载数据按钮事件
+    if (document.getElementById('loadDataFile')) {
+        document.getElementById('loadDataFile').addEventListener('click', function() {
+            document.getElementById('importDataFile').click();
+        });
+
+        document.getElementById('importDataFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file && file.name.endsWith('.json')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const jsonData = JSON.parse(e.target.result);
+                        if (dataManager && typeof dataManager.importData === 'function') {
+                            dataManager.importData(JSON.stringify(jsonData));
+
+                            // 重新初始化时间范围选择器以包含新加载的数据
+                            initTimeRangeSelector();
+
+                            // 重新加载当前时间范围的数据
+                            const timeRangeSelect = document.getElementById('timeRange');
+                            if (timeRangeSelect && timeRangeSelect.value) {
+                                loadData(timeRangeSelect.value);
+                                updateMetrics();
+                                updateCharts();
+                            } else {
+                                loadData('2026-02');
+                                updateMetrics();
+                                updateCharts();
+                            }
+
+                            alert('数据文件加载成功！');
+                        } else {
+                            alert('数据管理器未正确初始化');
+                        }
+                    } catch (error) {
+                        console.error('解析JSON文件失败:', error);
+                        alert('无效的JSON文件格式');
+                    }
+                };
+                reader.readAsText(file);
+            } else {
+                alert('请选择一个JSON文件');
+            }
+            // 清空input值，以便可以选择同一个文件
+            event.target.value = '';
+        });
+    }
+
+    // 确保当前时间范围变化时数据同步
+    if (document.getElementById('timeRange')) {
+        document.getElementById('timeRange').addEventListener('change', function() {
+            console.log('时间范围已切换到:', this.value);
+        });
+    }
 }
 
 // 处理时间范围变化
@@ -1674,7 +1756,7 @@ function handleTimeRangeChange() {
 // 应用日期范围
 function applyDateRange() {
     // 这里可以添加自定义日期范围的逻辑
-    console.log('应用日期范围');
+    //console.log('应用日期范围');
 }
 
 // 切换主题
@@ -1704,12 +1786,12 @@ function toggleTheme() {
 function monitorNetworkStatus() {
     window.addEventListener('online', () => {
         isOnline = true;
-        console.log('网络已连接');
+        //console.log('网络已连接');
     });
     
     window.addEventListener('offline', () => {
         isOnline = false;
-        console.log('网络已断开');
+        //console.log('网络已断开');
     });
 }
 
@@ -1735,7 +1817,7 @@ function getCurrentBackgroundColor() {
 // 使用降级方案显示图表
 function useFallbackCharts() {
     // 这里可以添加降级方案，例如使用简单的HTML/CSS图表
-    console.log('使用降级方案显示图表');
+    //console.log('使用降级方案显示图表');
 }
 
 // 计算趋势值的辅助函数
@@ -1749,183 +1831,174 @@ function calculateTrend(currentValue, previousValue) {
 
 // 更新移动柜面数据
 function updateMobileCounterData() {
-    // 计算视频服务总量
-    const videoBusinessTotal = currentData.mobileCounter.videoBusiness.customerInitiated + currentData.mobileCounter.videoBusiness.agentInitiated;
-    // 计算审核服务总量
-    const auditTotal = currentData.mobileCounter.audit.manualAudit + currentData.mobileCounter.audit.electronicSignatureAudit;
-    // 计算运维完成率
-    const maintenanceCompletionRate = currentData.mobileCounter.twoItems.submittedMaintenance > 0 
-        ? ((currentData.mobileCounter.twoItems.completedMaintenance / currentData.mobileCounter.twoItems.submittedMaintenance) * 100).toFixed(2) 
-        : '0.00';
-    
     // 获取上月数据用于计算趋势
     let previousData = null;
     if (currentData.timeKey === '2026-02') {
-        previousData = staticData['2026-01'];
+        previousData = window.staticData['2026-01'];
     } else if (currentData.timeKey === '2026-year') {
         // 年度数据没有上年数据，显示"--"
         previousData = null;
     }
-    
+
     // 更新视频服务总量
-    if (document.getElementById('videoBusinessTotal')) {
-        document.getElementById('videoBusinessTotal').textContent = videoBusinessTotal;
+    if (document.getElementById('videoBusinessTotal') && currentData.mobileCounter) {
+        document.getElementById('videoBusinessTotal').textContent = currentData.mobileCounter.videoBusinessTotal;
     }
-    
+
     // 更新视频业务数据
-    if (document.getElementById('videoBusinessCustomer')) {
-        document.getElementById('videoBusinessCustomer').textContent = currentData.mobileCounter.videoBusiness.customerInitiated;
+    if (document.getElementById('videoBusinessCustomer') && currentData.mobileCounter) {
+        document.getElementById('videoBusinessCustomer').textContent = currentData.mobileCounter.videoBusinessCustomer;
     }
-    if (document.getElementById('videoBusinessAgent')) {
-        document.getElementById('videoBusinessAgent').textContent = currentData.mobileCounter.videoBusiness.agentInitiated;
+    if (document.getElementById('videoBusinessAgent') && currentData.mobileCounter) {
+        document.getElementById('videoBusinessAgent').textContent = currentData.mobileCounter.videoBusinessAgent;
     }
-    
+
     // 更新视频业务趋势
-    if (document.getElementById('videoBusinessCustomerTrend') && previousData) {
+    if (document.getElementById('videoBusinessCustomerTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.videoBusiness.customerInitiated,
-            previousData.mobileCounter.videoBusiness.customerInitiated
+            currentData.mobileCounter.videoBusinessCustomer,
+            previousData.mobileCounter.videoBusinessCustomer
         );
         const trendElement = document.getElementById('videoBusinessCustomerTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('videoBusinessCustomerTrend')) {
-        document.getElementById('videoBusinessCustomerTrend').textContent = '--';
+    } else if (document.getElementById('videoBusinessCustomerTrend') && currentData.mobileCounter) {
+        document.getElementById('videoBusinessCustomerTrend').textContent = currentData.mobileCounter.videoBusinessCustomerTrend;
         document.getElementById('videoBusinessCustomerTrend').className = 'trend-value';
     }
-    
-    if (document.getElementById('videoBusinessAgentTrend') && previousData) {
+
+    if (document.getElementById('videoBusinessAgentTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.videoBusiness.agentInitiated,
-            previousData.mobileCounter.videoBusiness.agentInitiated
+            currentData.mobileCounter.videoBusinessAgent,
+            previousData.mobileCounter.videoBusinessAgent
         );
         const trendElement = document.getElementById('videoBusinessAgentTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('videoBusinessAgentTrend')) {
-        document.getElementById('videoBusinessAgentTrend').textContent = '--';
+    } else if (document.getElementById('videoBusinessAgentTrend') && currentData.mobileCounter) {
+        document.getElementById('videoBusinessAgentTrend').textContent = currentData.mobileCounter.videoBusinessAgentTrend;
         document.getElementById('videoBusinessAgentTrend').className = 'trend-value';
     }
-    
+
     // 更新审核服务总量
-    if (document.getElementById('auditTotal')) {
-        document.getElementById('auditTotal').textContent = auditTotal;
+    if (document.getElementById('auditTotal') && currentData.mobileCounter) {
+        document.getElementById('auditTotal').textContent = currentData.mobileCounter.auditTotal;
     }
-    
+
     // 更新审核数据
-    if (document.getElementById('auditManual')) {
-        document.getElementById('auditManual').textContent = currentData.mobileCounter.audit.manualAudit;
+    if (document.getElementById('auditManual') && currentData.mobileCounter) {
+        document.getElementById('auditManual').textContent = currentData.mobileCounter.auditManual;
     }
-    if (document.getElementById('auditElectronic')) {
-        document.getElementById('auditElectronic').textContent = currentData.mobileCounter.audit.electronicSignatureAudit;
+    if (document.getElementById('auditElectronic') && currentData.mobileCounter) {
+        document.getElementById('auditElectronic').textContent = currentData.mobileCounter.auditElectronic;
     }
-    
+
     // 更新审核业务趋势
-    if (document.getElementById('auditManualTrend') && previousData) {
+    if (document.getElementById('auditManualTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.audit.manualAudit,
-            previousData.mobileCounter.audit.manualAudit
+            currentData.mobileCounter.auditManual,
+            previousData.mobileCounter.auditManual
         );
         const trendElement = document.getElementById('auditManualTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('auditManualTrend')) {
-        document.getElementById('auditManualTrend').textContent = '--';
+    } else if (document.getElementById('auditManualTrend') && currentData.mobileCounter) {
+        document.getElementById('auditManualTrend').textContent = currentData.mobileCounter.auditManualTrend;
         document.getElementById('auditManualTrend').className = 'trend-value';
     }
-    
-    if (document.getElementById('auditElectronicTrend') && previousData) {
+
+    if (document.getElementById('auditElectronicTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.audit.electronicSignatureAudit,
-            previousData.mobileCounter.audit.electronicSignatureAudit
+            currentData.mobileCounter.auditElectronic,
+            previousData.mobileCounter.auditElectronic
         );
         const trendElement = document.getElementById('auditElectronicTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('auditElectronicTrend')) {
-        document.getElementById('auditElectronicTrend').textContent = '--';
+    } else if (document.getElementById('auditElectronicTrend') && currentData.mobileCounter) {
+        document.getElementById('auditElectronicTrend').textContent = currentData.mobileCounter.auditElectronicTrend;
         document.getElementById('auditElectronicTrend').className = 'trend-value';
     }
-    
+
     // 更新两个单项数据
-    if (document.getElementById('twoItemsNewTickets')) {
-        document.getElementById('twoItemsNewTickets').textContent = currentData.mobileCounter.twoItems.newTickets;
+    if (document.getElementById('twoItemsNewTickets') && currentData.mobileCounter) {
+        document.getElementById('twoItemsNewTickets').textContent = currentData.mobileCounter.twoItemsNewTickets;
     }
-    if (document.getElementById('twoItemsVideoCall')) {
-        document.getElementById('twoItemsVideoCall').textContent = currentData.mobileCounter.twoItems.video回访;
+    if (document.getElementById('twoItemsVideoCall') && currentData.mobileCounter) {
+        document.getElementById('twoItemsVideoCall').textContent = currentData.mobileCounter.twoItemsVideoCall;
     }
-    
+
     // 更新单项业务趋势
-    if (document.getElementById('twoItemsNewTicketsTrend') && previousData) {
+    if (document.getElementById('twoItemsNewTicketsTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.twoItems.newTickets,
-            previousData.mobileCounter.twoItems.newTickets
+            currentData.mobileCounter.twoItemsNewTickets,
+            previousData.mobileCounter.twoItemsNewTickets
         );
         const trendElement = document.getElementById('twoItemsNewTicketsTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('twoItemsNewTicketsTrend')) {
-        document.getElementById('twoItemsNewTicketsTrend').textContent = '--';
+    } else if (document.getElementById('twoItemsNewTicketsTrend') && currentData.mobileCounter) {
+        document.getElementById('twoItemsNewTicketsTrend').textContent = currentData.mobileCounter.twoItemsNewTicketsTrend;
         document.getElementById('twoItemsNewTicketsTrend').className = 'trend-value';
     }
-    
-    if (document.getElementById('twoItemsVideoCallTrend') && previousData) {
+
+    if (document.getElementById('twoItemsVideoCallTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.twoItems.video回访,
-            previousData.mobileCounter.twoItems.video回访
+            currentData.mobileCounter.twoItemsVideoCall,
+            previousData.mobileCounter.twoItemsVideoCall
         );
         const trendElement = document.getElementById('twoItemsVideoCallTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('twoItemsVideoCallTrend')) {
-        document.getElementById('twoItemsVideoCallTrend').textContent = '--';
+    } else if (document.getElementById('twoItemsVideoCallTrend') && currentData.mobileCounter) {
+        document.getElementById('twoItemsVideoCallTrend').textContent = currentData.mobileCounter.twoItemsVideoCallTrend;
         document.getElementById('twoItemsVideoCallTrend').className = 'trend-value';
     }
-    
+
     // 更新运维数据
-    if (document.getElementById('twoItemsSubmittedMaintenance')) {
-        document.getElementById('twoItemsSubmittedMaintenance').textContent = currentData.mobileCounter.twoItems.submittedMaintenance;
+    if (document.getElementById('twoItemsSubmittedMaintenance') && currentData.mobileCounter) {
+        document.getElementById('twoItemsSubmittedMaintenance').textContent = currentData.mobileCounter.twoItemsSubmittedMaintenance;
     }
-    if (document.getElementById('twoItemsCompletedMaintenance')) {
-        document.getElementById('twoItemsCompletedMaintenance').textContent = currentData.mobileCounter.twoItems.completedMaintenance;
+    if (document.getElementById('twoItemsCompletedMaintenance') && currentData.mobileCounter) {
+        document.getElementById('twoItemsCompletedMaintenance').textContent = currentData.mobileCounter.twoItemsCompletedMaintenance;
     }
-    
+
     // 更新运维业务趋势
-    if (document.getElementById('twoItemsSubmittedMaintenanceTrend') && previousData) {
+    if (document.getElementById('twoItemsSubmittedMaintenanceTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.twoItems.submittedMaintenance,
-            previousData.mobileCounter.twoItems.submittedMaintenance
+            currentData.mobileCounter.twoItemsSubmittedMaintenance,
+            previousData.mobileCounter.twoItemsSubmittedMaintenance
         );
         const trendElement = document.getElementById('twoItemsSubmittedMaintenanceTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('twoItemsSubmittedMaintenanceTrend')) {
-        document.getElementById('twoItemsSubmittedMaintenanceTrend').textContent = '--';
+    } else if (document.getElementById('twoItemsSubmittedMaintenanceTrend') && currentData.mobileCounter) {
+        document.getElementById('twoItemsSubmittedMaintenanceTrend').textContent = currentData.mobileCounter.twoItemsSubmittedMaintenanceTrend;
         document.getElementById('twoItemsSubmittedMaintenanceTrend').className = 'trend-value';
     }
-    
-    if (document.getElementById('twoItemsCompletedMaintenanceTrend') && previousData) {
+
+    if (document.getElementById('twoItemsCompletedMaintenanceTrend') && currentData.mobileCounter && previousData && previousData.mobileCounter) {
         const trend = calculateTrend(
-            currentData.mobileCounter.twoItems.completedMaintenance,
-            previousData.mobileCounter.twoItems.completedMaintenance
+            currentData.mobileCounter.twoItemsCompletedMaintenance,
+            previousData.mobileCounter.twoItemsCompletedMaintenance
         );
         const trendElement = document.getElementById('twoItemsCompletedMaintenanceTrend');
         trendElement.textContent = trend;
         trendElement.className = `trend-value ${parseFloat(trend) >= 0 ? 'positive' : 'negative'}`;
-    } else if (document.getElementById('twoItemsCompletedMaintenanceTrend')) {
-        document.getElementById('twoItemsCompletedMaintenanceTrend').textContent = '--';
+    } else if (document.getElementById('twoItemsCompletedMaintenanceTrend') && currentData.mobileCounter) {
+        document.getElementById('twoItemsCompletedMaintenanceTrend').textContent = currentData.mobileCounter.twoItemsCompletedMaintenanceTrend;
         document.getElementById('twoItemsCompletedMaintenanceTrend').className = 'trend-value';
     }
-    
+
     // 更新运维完成率
-    if (document.getElementById('maintenanceCompletionRate')) {
-        document.getElementById('maintenanceCompletionRate').textContent = `${maintenanceCompletionRate}%`;
+    if (document.getElementById('maintenanceCompletionRate') && currentData.mobileCounter) {
+        document.getElementById('maintenanceCompletionRate').textContent = currentData.mobileCounter.maintenanceCompletionRate;
     }
 }
 
 // 保存数据
 function saveData() {
-    console.log('保存数据');
+    //console.log('保存数据');
 }
 
 // 页面加载完成后初始化

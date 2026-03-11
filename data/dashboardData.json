@@ -1,0 +1,566 @@
+{
+  "2026-01": {
+    "importantMetrics": {
+      "connectionRate": {
+        "value": 99.63,
+        "trend": 0.0
+      },
+      "satisfactionRate": {
+        "value": 98.32,
+        "trend": 0.0
+      }
+    },
+    "consultation": {
+      "totalConsultation": 28982,
+      "hotlineService": 24239,
+      "onlineService": 4225,
+      "messageService": 506,
+      "insuranceProcessing": 290,
+      "healthService": 12,
+      "calculationReview": 2984,
+      "consultationData": [
+        {
+          "month": "1月",
+          "value": 24239
+        },
+        {
+          "month": "2月",
+          "value": 25123
+        },
+        {
+          "month": "3月",
+          "value": 23987
+        }
+      ]
+    },
+    "staffWorkHours": {
+      "primaryWorkHours": {
+        "value": 50,
+        "label": "本职作业"
+      },
+      "supportWorkHours": {
+        "value": 35,
+        "label": "支援作业"
+      },
+      "trainingHours": {
+        "value": 10,
+        "label": "培训辅导"
+      },
+      "breakTime": {
+        "value": 5,
+        "label": "小休"
+      }
+    },
+    "hotTopics": {
+      "hotTopic1": {
+        "title": "理赔流程咨询",
+        "count": 980,
+        "percentage": "14.5%"
+      },
+      "hotTopic2": {
+        "title": "保险条款解释",
+        "count": 850,
+        "percentage": "12.5%"
+      },
+      "hotTopic3": {
+        "title": "保单查询",
+        "count": 720,
+        "percentage": "10.6%"
+      }
+    },
+    "mobileCounter": {
+      "videoBusinessTotal": 3319,
+      "videoBusinessCustomer": 3285,
+      "videoBusinessAgent": 34,
+      "videoBusinessCustomerTrend": "--",
+      "videoBusinessAgentTrend": "--",
+      "auditTotal": 3739,
+      "auditManual": 3457,
+      "auditElectronic": 282,
+      "auditManualTrend": "--",
+      "auditElectronicTrend": "--",
+      "twoItemsNewTickets": 236,
+      "twoItemsNewTicketsTrend": "--",
+      "twoItemsVideoCall": 0,
+      "twoItemsVideoCallTrend": "--",
+      "twoItemsSubmittedMaintenance": 18,
+      "twoItemsCompletedMaintenance": 18,
+      "maintenanceCompletionRate": "100%"
+    },
+    "specialIssues": [
+      "客户反映理赔流程复杂，建议简化理赔申请步骤",
+      "部分客户对保险条款理解存在困难，需要加强宣传和解释",
+      "热线服务高峰期等待时间较长，建议增加客服人员配置"
+    ],
+    "operationTypeData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "name": "类型A",
+          "value": 120
+        },
+        {
+          "name": "类型B",
+          "value": 80
+        },
+        {
+          "name": "类型C",
+          "value": 60
+        }
+      ]
+    },
+    "callbackData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 500
+        },
+        {
+          "month": "2月",
+          "value": 520
+        },
+        {
+          "month": "3月",
+          "value": 480
+        }
+      ]
+    },
+    "doubleRecordingData": {
+      "chartType": "pie",
+      "data": [
+        {
+          "name": "成功",
+          "value": 95
+        },
+        {
+          "name": "失败",
+          "value": 5
+        }
+      ]
+    },
+    "renewalData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "month": "1月",
+          "value": 300
+        },
+        {
+          "month": "2月",
+          "value": 320
+        },
+        {
+          "month": "3月",
+          "value": 280
+        }
+      ]
+    },
+    "preservationData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 150
+        },
+        {
+          "month": "2月",
+          "value": 160
+        },
+        {
+          "month": "3月",
+          "value": 140
+        }
+      ]
+    },
+    "consultationComplaintData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "type": "咨询",
+          "value": 2000
+        },
+        {
+          "type": "投诉",
+          "value": 50
+        }
+      ]
+    }
+  },
+  "2026-02": {
+    "importantMetrics": {
+      "connectionRate": {
+        "value": 98.76,
+        "trend": -0.87
+      },
+      "satisfactionRate": {
+        "value": 98.49,
+        "trend": 0.17
+      }
+    },
+    "consultation": {
+      "totalConsultation": 28982,
+      "hotlineService": 24239,
+      "onlineService": 4225,
+      "messageService": 506,
+      "insuranceProcessing": 290,
+      "healthService": 12,
+      "calculationReview": 2984,
+      "consultationData": [
+        {
+          "month": "1月",
+          "value": 24239
+        },
+        {
+          "month": "2月",
+          "value": 25123
+        },
+        {
+          "month": "3月",
+          "value": 23987
+        }
+      ]
+    },
+    "staffWorkHours": {
+      "primaryWorkHours": {
+        "value": 50,
+        "label": "本职作业"
+      },
+      "supportWorkHours": {
+        "value": 35,
+        "label": "支援作业"
+      },
+      "trainingHours": {
+        "value": 10,
+        "label": "培训辅导"
+      },
+      "breakTime": {
+        "value": 5,
+        "label": "小休"
+      }
+    },
+    "hotTopics": {
+      "hotTopic1": {
+        "title": "理赔流程咨询",
+        "count": 980,
+        "percentage": "14.5%"
+      },
+      "hotTopic2": {
+        "title": "保险条款解释",
+        "count": 850,
+        "percentage": "12.5%"
+      },
+      "hotTopic3": {
+        "title": "保单查询",
+        "count": 720,
+        "percentage": "10.6%"
+      }
+    },
+    "mobileCounter": {
+      "videoBusinessTotal": 2986,
+      "videoBusinessCustomer": 2970,
+      "videoBusinessAgent": 16,
+      "videoBusinessCustomerTrend": "--",
+      "videoBusinessAgentTrend": "--",
+      "auditTotal": 2790,
+      "auditManual": 2630,
+      "auditElectronic": 160,
+      "auditManualTrend": "--",
+      "auditElectronicTrend": "--",
+      "twoItemsNewTickets": 150,
+      "twoItemsNewTicketsTrend": "--",
+      "twoItemsVideoCall": 0,
+      "twoItemsVideoCallTrend": "--",
+      "twoItemsSubmittedMaintenance": 23,
+      "twoItemsCompletedMaintenance": 18,
+      "maintenanceCompletionRate": "100%"
+    },
+    "specialIssues": [
+      "客户反映理赔流程复杂，建议简化理赔申请步骤",
+      "部分客户对保险条款理解存在困难，需要加强宣传和解释",
+      "热线服务高峰期等待时间较长，建议增加客服人员配置"
+    ],
+    "operationTypeData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "name": "类型A",
+          "value": 110
+        },
+        {
+          "name": "类型B",
+          "value": 85
+        },
+        {
+          "name": "类型C",
+          "value": 55
+        }
+      ]
+    },
+    "callbackData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 480
+        },
+        {
+          "month": "2月",
+          "value": 500
+        },
+        {
+          "month": "3月",
+          "value": 460
+        }
+      ]
+    },
+    "doubleRecordingData": {
+      "chartType": "pie",
+      "data": [
+        {
+          "name": "成功",
+          "value": 94
+        },
+        {
+          "name": "失败",
+          "value": 6
+        }
+      ]
+    },
+    "renewalData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "month": "1月",
+          "value": 280
+        },
+        {
+          "month": "2月",
+          "value": 300
+        },
+        {
+          "month": "3月",
+          "value": 260
+        }
+      ]
+    },
+    "preservationData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 140
+        },
+        {
+          "month": "2月",
+          "value": 150
+        },
+        {
+          "month": "3月",
+          "value": 130
+        }
+      ]
+    },
+    "consultationComplaintData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "type": "咨询",
+          "value": 1900
+        },
+        {
+          "type": "投诉",
+          "value": 60
+        }
+      ]
+    }
+  },
+  "2026-year": {
+    "importantMetrics": {
+      "connectionRate": {
+        "value": 99.15,
+        "trend": 0.0
+      },
+      "satisfactionRate": {
+        "value": 98.4,
+        "trend": 0.0
+      }
+    },
+    "consultation": {
+      "totalConsultation": 57964,
+      "hotlineService": 48478,
+      "onlineService": 8450,
+      "messageService": 1012,
+      "insuranceProcessing": 580,
+      "healthService": 24,
+      "calculationReview": 5968,
+      "consultationData": [
+        {
+          "month": "1月",
+          "value": 24239
+        },
+        {
+          "month": "2月",
+          "value": 25123
+        },
+        {
+          "month": "3月",
+          "value": 23987
+        }
+      ]
+    },
+    "staffWorkHours": {
+      "primaryWorkHours": {
+        "value": 100,
+        "label": "本职作业"
+      },
+      "supportWorkHours": {
+        "value": 70,
+        "label": "支援作业"
+      },
+      "trainingHours": {
+        "value": 20,
+        "label": "培训辅导"
+      },
+      "breakTime": {
+        "value": 10,
+        "label": "小休"
+      }
+    },
+    "hotTopics": {
+      "hotTopic1": {
+        "title": "理赔流程咨询",
+        "count": 1960,
+        "percentage": "14.5%"
+      },
+      "hotTopic2": {
+        "title": "保险条款解释",
+        "count": 1700,
+        "percentage": "12.5%"
+      },
+      "hotTopic3": {
+        "title": "保单查询",
+        "count": 1440,
+        "percentage": "10.6%"
+      }
+    },
+    "mobileCounter": {
+      "videoBusinessTotal": 6305,
+      "videoBusinessCustomer": 6255,
+      "videoBusinessAgent": 50,
+      "videoBusinessCustomerTrend": "--",
+      "videoBusinessAgentTrend": "--",
+      "auditTotal": 6529,
+      "auditManual": 6087,
+      "auditElectronic": 442,
+      "auditManualTrend": "--",
+      "auditElectronicTrend": "--",
+      "twoItemsNewTickets": 386,
+      "twoItemsNewTicketsTrend": "--",
+      "twoItemsVideoCall": 0,
+      "twoItemsVideoCallTrend": "--",
+      "twoItemsSubmittedMaintenance": 41,
+      "twoItemsCompletedMaintenance": 36,
+      "maintenanceCompletionRate": "100%"
+    },
+    "specialIssues": [
+      "客户反映理赔流程复杂，建议简化理赔申请步骤",
+      "部分客户对保险条款理解存在困难，需要加强宣传和解释",
+      "热线服务高峰期等待时间较长，建议增加客服人员配置"
+    ],
+    "operationTypeData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "name": "类型A",
+          "value": 230
+        },
+        {
+          "name": "类型B",
+          "value": 165
+        },
+        {
+          "name": "类型C",
+          "value": 115
+        }
+      ]
+    },
+    "callbackData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 980
+        },
+        {
+          "month": "2月",
+          "value": 1020
+        },
+        {
+          "month": "3月",
+          "value": 940
+        }
+      ]
+    },
+    "doubleRecordingData": {
+      "chartType": "pie",
+      "data": [
+        {
+          "name": "成功",
+          "value": 189
+        },
+        {
+          "name": "失败",
+          "value": 11
+        }
+      ]
+    },
+    "renewalData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "month": "1月",
+          "value": 580
+        },
+        {
+          "month": "2月",
+          "value": 620
+        },
+        {
+          "month": "3月",
+          "value": 540
+        }
+      ]
+    },
+    "preservationData": {
+      "chartType": "line",
+      "data": [
+        {
+          "month": "1月",
+          "value": 290
+        },
+        {
+          "month": "2月",
+          "value": 310
+        },
+        {
+          "month": "3月",
+          "value": 270
+        }
+      ]
+    },
+    "consultationComplaintData": {
+      "chartType": "bar",
+      "data": [
+        {
+          "type": "咨询",
+          "value": 3900
+        },
+        {
+          "type": "投诉",
+          "value": 110
+        }
+      ]
+    }
+  }
+}

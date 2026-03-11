@@ -86,6 +86,29 @@ body.dark-mode .dashboard-nav a:hover {
     background-color: #4a4a4a;
 }
 
+.data-management-link {
+    display: inline-block;
+    background-color: #52c41a;
+    color: white;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+    font-size: 14px;
+}
+
+.data-management-link:hover {
+    background-color: #73d13d;
+}
+
+body.dark-mode .data-management-link {
+    background-color: #73d13d;
+}
+
+body.dark-mode .data-management-link:hover {
+    background-color: #9ae66c;
+}
+
 .dashboard-nav a.active {
     background-color: #1890ff;
     color: white;

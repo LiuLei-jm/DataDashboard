@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据管理编辑</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --primary-hover: #40a9ff;
+            --secondary-color: #52c41a;
+            --danger-color: #f5222d;
+            --warning-color: #faad14;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-color: #ddd;
+        }
+
+        body.dark-theme {
+            --card-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --border-color: #555;
+            --primary-color: #1890ff;
+            --primary-hover: #40a9ff;
+            --secondary-color: #73d13d;
+            --danger-color: #ff4d4f;
+            --warning-color: #faad14;
+        }
+
+        /* 专门针对数据管理页面的样式 */
+        .data-management-container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .data-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+        }
+
+        .data-section h3 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        .time-period-selector {
+            margin-bottom: 20px;
+        }
+
+        .time-period-selector label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .data-field {
+            margin-bottom: 10px;
+        }
+
+        .data-field label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+
+        .data-field input, .data-field textarea {
+            width: 300px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .data-field textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .save-btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .add-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 5px 5px 5px 0;
+        }
+
+        .add-btn:hover {
+            background-color: #49ad11;
+        }
+
+        .remove-btn {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 5px 5px 5px 5px;
+        }
+
+        .remove-btn:hover {
+            background-color: #d91d2d;
+        }
+
+        .special-issue-field {
+            display: flex;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .special-issue-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-right: 5px;
+        }
+
+        .group-selector {
+            margin-bottom: 20px;
+        }
+
+        .group-selector label {
+            margin-right: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="dashboard-header">
+            <h1>数据管理编辑</h1>
+            <div class="header-controls">
+                <div class="group-selector">
+                    <label for="groupSelect">选择数据组：</label>
+                    <select id="groupSelect">
+                        <option value="operation-center">运营作业中心</option>
+                        <option value="callback">回访</option>
+                        <option value="double-recording">双录</option>
+                        <option value="inbound">呼入</option>
+                        <option value="mobile-counter">移动柜面</option>
+                        <option value="renewal">续期</option>
+                        <option value="preservation">保全</option>
+                        <option value="consultation-complaint">咨诉</option>
+                    </select>
+                </div>
+                <div class="time-period-selector">
+                    <label for="timePeriodSelect">选择时间周期：</label>
+                    <select id="timePeriodSelect">
+                        <!-- 选项将通过JavaScript动态生成 -->
+                    </select>
+                    <button class="save-btn" onclick="addNewTimePeriod()">新增时间周期</button>
+                    <button class="save-btn" onclick="downloadCurrentData()">导出数据文件</button>
+                </div>
+                <div class="theme-toggle">
+                    <button id="themeToggle" class="theme-button">深色模式</button>
+                </div>
+                <a href="index.html" class="back-to-dashboard">返回主看板</a>
+            </div>
+        </header>
+
+        <div class="data-management-container">
+            <!-- 运营作业中心数据编辑 -->
+            <div id="operation-centerSection" class="data-section" style="display: none;">
+                <h3>运营作业中心</h3>
+                <div class="data-field">
+                    <label for="operationTypeChart">图表配置：</label>
+                    <textarea id="operationTypeChart" name="operationTypeChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="saveOperationCenterData()">保存运营作业中心数据</button>
+            </div>
+
+            <!-- 回访数据编辑 -->
+            <div id="callbackSection" class="data-section" style="display: none;">
+                <h3>回访</h3>
+                <div class="data-field">
+                    <label for="callbackChart">图表配置：</label>
+                    <textarea id="callbackChart" name="callbackChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="saveCallbackData()">保存回访数据</button>
+            </div>
+
+            <!-- 双录数据编辑 -->
+            <div id="double-recordingSection" class="data-section" style="display: none;">
+                <h3>双录</h3>
+                <div class="data-field">
+                    <label for="doubleRecordingChart">图表配置：</label>
+                    <textarea id="doubleRecordingChart" name="doubleRecordingChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="saveDoubleRecordingData()">保存双录数据</button>
+            </div>
+
+            <!-- 呼入数据编辑 -->
+            <div id="inboundSection" class="data-section" style="display: none;">
+                <h3>呼入</h3>
+                <!-- 呼入 - 业务重要指标 -->
+                <h4>业务重要指标</h4>
+                <div class="data-field">
+                    <label for="connectionRate">接通率：</label>
+                    <input type="text" id="connectionRate" name="connectionRate">
+                </div>
+                <div class="data-field">
+                    <label for="satisfactionRate">满意率：</label>
+                    <input type="text" id="satisfactionRate" name="satisfactionRate">
+                </div>
+                <div class="data-field">
+                    <label for="connectionRateTrend">接通率趋势：</label>
+                    <input type="text" id="connectionRateTrend" name="connectionRateTrend">
+                </div>
+                <div class="data-field">
+                    <label for="satisfactionRateTrend">满意率趋势：</label>
+                    <input type="text" id="satisfactionRateTrend" name="satisfactionRateTrend">
+                </div>
+
+                <!-- 呼入 - 客户整体咨询情况 -->
+                <h4>客户整体咨询情况</h4>
+                <div class="data-field">
+                    <label for="totalConsultation">咨询服务总量：</label>
+                    <input type="number" id="totalConsultation" name="totalConsultation">
+                </div>
+                <div class="data-field">
+                    <label for="hotlineService">热线服务量：</label>
+                    <input type="number" id="hotlineService" name="hotlineService">
+                </div>
+                <div class="data-field">
+                    <label for="onlineService">在线服务量：</label>
+                    <input type="number" id="onlineService" name="onlineService">
+                </div>
+                <div class="data-field">
+                    <label for="messageService">留言服务量：</label>
+                    <input type="number" id="messageService" name="messageService">
+                </div>
+                <div class="data-field">
+                    <label for="insuranceProcessing">电话保全处理量：</label>
+                    <input type="number" id="insuranceProcessing" name="insuranceProcessing">
+                </div>
+                <div class="data-field">
+                    <label for="healthService">健康增值服务量：</label>
+                    <input type="number" id="healthService" name="healthService">
+                </div>
+                <div class="data-field">
+                    <label for="calculationReview">计算答疑复核量：</label>
+                    <input type="number" id="calculationReview" name="calculationReview">
+                </div>
+
+                <!-- 呼入 - 人员工时利用情况 -->
+                <h4>人员工时利用情况</h4>
+                <div class="data-field">
+                    <label for="primaryWorkHours">本职累计作业时长：</label>
+                    <input type="number" id="primaryWorkHours" name="primaryWorkHours">
+                </div>
+                <div class="data-field">
+                    <label for="supportWorkHours">支援累计作业时长：</label>
+                    <input type="number" id="supportWorkHours" name="supportWorkHours">
+                </div>
+                <div class="data-field">
+                    <label for="trainingHours">培训辅导累计时长：</label>
+                    <input type="number" id="trainingHours" name="trainingHours">
+                </div>
+                <div class="data-field">
+                    <label for="breakTime">小休累计时长：</label>
+                    <input type="number" id="breakTime" name="breakTime">
+                </div>
+
+                <!-- 呼入 - 客户咨询热点 -->
+                <h4>客户咨询热点</h4>
+                <div class="data-field">
+                    <label for="hotTopic1Title">热点问题 1 标题：</label>
+                    <input type="text" id="hotTopic1Title" name="hotTopic1Title">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic1Count">热点问题 1 件数：</label>
+                    <input type="number" id="hotTopic1Count" name="hotTopic1Count">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic1Percentage">热点问题 1 百分比：</label>
+                    <input type="text" id="hotTopic1Percentage" name="hotTopic1Percentage">
+                </div>
+
+                <div class="data-field">
+                    <label for="hotTopic2Title">热点问题 2 标题：</label>
+                    <input type="text" id="hotTopic2Title" name="hotTopic2Title">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic2Count">热点问题 2 件数：</label>
+                    <input type="number" id="hotTopic2Count" name="hotTopic2Count">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic2Percentage">热点问题 2 百分比：</label>
+                    <input type="text" id="hotTopic2Percentage" name="hotTopic2Percentage">
+                </div>
+
+                <div class="data-field">
+                    <label for="hotTopic3Title">热点问题 3 标题：</label>
+                    <input type="text" id="hotTopic3Title" name="hotTopic3Title">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic3Count">热点问题 3 件数：</label>
+                    <input type="number" id="hotTopic3Count" name="hotTopic3Count">
+                </div>
+                <div class="data-field">
+                    <label for="hotTopic3Percentage">热点问题 3 百分比：</label>
+                    <input type="text" id="hotTopic3Percentage" name="hotTopic3Percentage">
+                </div>
+
+                <!-- 呼入 - 特殊问题 -->
+                <h4>特殊问题</h4>
+                <div id="specialIssuesContainer">
+                    <!-- 动态添加的特殊问题输入框将放在这里 -->
+                </div>
+                <button type="button" class="save-btn" onclick="addSpecialIssueField()">添加特殊问题</button>
+
+                <button class="save-btn" onclick="saveInboundData()">保存呼入数据</button>
+            </div>
+
+            <!-- 移动柜面数据编辑 -->
+            <div id="mobile-counterSection" class="data-section" style="display: none;">
+                <h3>移动柜面</h3>
+                <!-- 视频业务 -->
+                <h4>视频业务（含信托）</h4>
+                <div class="data-field">
+                    <label for="videoBusinessTotal">视频服务总量：</label>
+                    <input type="number" id="videoBusinessTotal" name="videoBusinessTotal">
+                </div>
+                <div class="data-field">
+                    <label for="videoBusinessCustomer">客户端发起量：</label>
+                    <input type="number" id="videoBusinessCustomer" name="videoBusinessCustomer">
+                </div>
+                <div class="data-field">
+                    <label for="videoBusinessAgent">座席端发起量：</label>
+                    <input type="number" id="videoBusinessAgent" name="videoBusinessAgent">
+                </div>
+                <div class="data-field">
+                    <label for="videoBusinessCustomerTrend">客户端发起量趋势：</label>
+                    <input type="text" id="videoBusinessCustomerTrend" name="videoBusinessCustomerTrend">
+                </div>
+                <div class="data-field">
+                    <label for="videoBusinessAgentTrend">座席端发起量趋势：</label>
+                    <input type="text" id="videoBusinessAgentTrend" name="videoBusinessAgentTrend">
+                </div>
+
+                <!-- 审核业务 -->
+                <h4>审核业务</h4>
+                <div class="data-field">
+                    <label for="auditTotal">审核服务总量：</label>
+                    <input type="number" id="auditTotal" name="auditTotal">
+                </div>
+                <div class="data-field">
+                    <label for="auditManual">人工审核量：</label>
+                    <input type="number" id="auditManual" name="auditManual">
+                </div>
+                <div class="data-field">
+                    <label for="auditElectronic">电子化签名审核量：</label>
+                    <input type="number" id="auditElectronic" name="auditElectronic">
+                </div>
+                <div class="data-field">
+                    <label for="auditManualTrend">人工审核量趋势：</label>
+                    <input type="text" id="auditManualTrend" name="auditManualTrend">
+                </div>
+                <div class="data-field">
+                    <label for="auditElectronicTrend">电子化签名审核量趋势：</label>
+                    <input type="text" id="auditElectronicTrend" name="auditElectronicTrend">
+                </div>
+
+                <!-- 单项业务 -->
+                <h4>单项业务</h4>
+                <div class="data-field">
+                    <label for="twoItemsNewTickets">工单业务量：</label>
+                    <input type="number" id="twoItemsNewTickets" name="twoItemsNewTickets">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsNewTicketsTrend">工单业务量趋势：</label>
+                    <input type="text" id="twoItemsNewTicketsTrend" name="twoItemsNewTicketsTrend">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsVideoCall">视频回访量：</label>
+                    <input type="number" id="twoItemsVideoCall" name="twoItemsVideoCall">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsVideoCallTrend">视频回访量趋势：</label>
+                    <input type="text" id="twoItemsVideoCallTrend" name="twoItemsVideoCallTrend">
+                </div>
+
+                <!-- 异常运维 -->
+                <h4>异常运维</h4>
+                <div class="data-field">
+                    <label for="twoItemsSubmittedMaintenance">提交运维量：</label>
+                    <input type="number" id="twoItemsSubmittedMaintenance" name="twoItemsSubmittedMaintenance">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsSubmittedMaintenanceTrend">提交运维量趋势：</label>
+                    <input type="text" id="twoItemsSubmittedMaintenanceTrend" name="twoItemsSubmittedMaintenanceTrend">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsCompletedMaintenance">完结运维量：</label>
+                    <input type="number" id="twoItemsCompletedMaintenance" name="twoItemsCompletedMaintenance">
+                </div>
+                <div class="data-field">
+                    <label for="twoItemsCompletedMaintenanceTrend">完结运维量趋势：</label>
+                    <input type="text" id="twoItemsCompletedMaintenanceTrend" name="twoItemsCompletedMaintenanceTrend">
+                </div>
+                <div class="data-field">
+                    <label for="maintenanceCompletionRate">运维完成率：</label>
+                    <input type="text" id="maintenanceCompletionRate" name="maintenanceCompletionRate">
+                </div>
+                <button class="save-btn" onclick="saveMobileCounterData()">保存移动柜面数据</button>
+            </div>
+
+            <!-- 续期数据编辑 -->
+            <div id="renewalSection" class="data-section" style="display: none;">
+                <h3>续期</h3>
+                <div class="data-field">
+                    <label for="renewalChart">图表配置：</label>
+                    <textarea id="renewalChart" name="renewalChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="saveRenewalData()">保存续期数据</button>
+            </div>
+
+            <!-- 保全数据编辑 -->
+            <div id="preservationSection" class="data-section" style="display: none;">
+                <h3>保全</h3>
+                <div class="data-field">
+                    <label for="preservationChart">图表配置：</label>
+                    <textarea id="preservationChart" name="preservationChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="savePreservationData()">保存保全数据</button>
+            </div>
+
+            <!-- 咨诉数据编辑 -->
+            <div id="consultation-complaintSection" class="data-section" style="display: none;">
+                <h3>咨诉</h3>
+                <div class="data-field">
+                    <label for="consultationComplaintChart">图表配置：</label>
+                    <textarea id="consultationComplaintChart" name="consultationComplaintChart" placeholder="在此输入图表数据配置JSON"></textarea>
+                </div>
+                <button class="save-btn" onclick="saveConsultationComplaintData()">保存咨诉数据</button>
+            </div>
+        </div>
+
+        <footer class="dashboard-footer">
+            <p>数据更新时间：<span id="lastUpdateTime"></span></p>
+            <p>© 2026 运营数据看板</p>
+        </footer>
+    </div>
+
+    <!-- 数据管理器 -->
+    <script src="dataManager.js"></script>
+    <!-- 主脚本 -->
+    <script src="script.js"></script>
+    <!-- 本地数据文件 -->
+    <script src="../data/importantMetrics.js"></script>
+    <script src="../data/consultation.js"></script>
+    <script src="../data/staffWorkHours.js"></script>
+    <script src="../data/hotTopics.js"></script>
+    <script src="../data/mobileCounter.js"></script>
+    <script src="../data/staticData.js"></script>
+
+    <script>
+        // 一旦所有数据加载完成，初始化数据管理页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 等待数据加载后初始化页面
+            setTimeout(function() {
+                initializeDataManagementPage();
+            }, 100);
+        });
+
+        function initializeDataManagementPage() {
+            // 设置主题切换功能
+            const themeToggle = document.getElementById('themeToggle');
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-theme');
+                const isDark = document.body.classList.contains('dark-theme');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                this.textContent = isDark ? '浅色模式' : '深色模式';
+            });
+
+            // 检查本地存储的首选主题
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-theme');
+                themeToggle.textContent = '浅色模式';
+            }
+
+            // 设置数据组选择器事件
+            const groupSelect = document.getElementById('groupSelect');
+            groupSelect.addEventListener('change', function() {
+                showDataSection(this.value);
+            });
+
+            // 初始化时间周期选择器
+            updateTimePeriodOptions();
+
+            // 设置时间周期选择器事件
+            const timePeriodSelect = document.getElementById('timePeriodSelect');
+            timePeriodSelect.addEventListener('change', function() {
+                showDataSection(groupSelect.value);
+            });
+
+            // 初始化显示默认组的数据
+            showDataSection('importantMetrics');
+
+            // 设置最后更新时间
+            updateLastUpdateTime();
+        }
+
+        function showDataSection(group) {
+            // 隐藏所有数据组部分
+            const sections = document.querySelectorAll('.data-section');
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // 显示选中的部分
+            const selectedSection = document.getElementById(group + 'Section');
+            if (selectedSection) {
+                selectedSection.style.display = 'block';
+
+                // 加载对应组的数据
+                loadDataForGroup(group);
+            }
+        }
+
+        function loadDataForGroup(group) {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+
+            // 获取数据管理器中的数据
+            let groupData = window.dataManager.getPeriodData(timePeriod);
+
+            // 如果数据管理器中没有数据，尝试使用全局静态数据
+            if (!groupData) {
+                groupData = window.staticData && window.staticData[timePeriod] ? window.staticData[timePeriod] : null;
+            }
+
+            // 如果仍没有数据，创建一个默认的数据结构
+            if (!groupData) {
+                console.log('No data found for time period:', timePeriod, 'creating default structure');
+                // 创建一个基本的数据结构，确保包含所有必要的字段
+                groupData = {
+                    importantMetrics: {
+                        connectionRate: { value: 99.00, trend: 0.0 },
+                        satisfactionRate: { value: 98.00, trend: 0.0 }
+                    },
+                    consultation: {
+                        totalConsultation: 0,
+                        hotlineService: 0,
+                        onlineService: 0,
+                        messageService: 0,
+                        insuranceProcessing: 0,
+                        healthService: 0,
+                        calculationReview: 0,
+                        consultationData: [
+                            { month: '1月', value: 0 },
+                            { month: '2月', value: 0 },
+                            { month: '3月', value: 0 }
+                        ]
+                    },
+                    staffWorkHours: {
+                        primaryWorkHours: { value: 50, label: '本职作业' },
+                        supportWorkHours: { value: 35, label: '支援作业' },
+                        trainingHours: { value: 10, label: '培训辅导' },
+                        breakTime: { value: 5, label: '小休' }
+                    },
+                    hotTopics: {
+                        hotTopic1: { title: '', count: 0, percentage: '0%' },
+                        hotTopic2: { title: '', count: 0, percentage: '0%' },
+                        hotTopic3: { title: '', count: 0, percentage: '0%' }
+                    },
+                    mobileCounter: {
+                        videoBusinessTotal: 0,
+                        videoBusinessCustomer: 0,
+                        videoBusinessAgent: 0,
+                        videoBusinessCustomerTrend: '--',
+                        videoBusinessAgentTrend: '--',
+                        auditTotal: 0,
+                        auditManual: 0,
+                        auditElectronic: 0,
+                        auditManualTrend: '--',
+                        auditElectronicTrend: '--',
+                        twoItemsNewTickets: 0,
+                        twoItemsNewTicketsTrend: '--',
+                        twoItemsVideoCall: 0,
+                        twoItemsVideoCallTrend: '--',
+                        twoItemsSubmittedMaintenance: 0,
+                        twoItemsCompletedMaintenance: 0,
+                        maintenanceCompletionRate: '0%'
+                    },
+                    specialIssues: [
+                        "暂无特殊问题"
+                    ],
+                    operationTypeData: {
+                        chartType: 'bar',
+                        data: [
+                            { name: '类型A', value: 0 },
+                            { name: '类型B', value: 0 },
+                            { name: '类型C', value: 0 }
+                        ]
+                    },
+                    callbackData: {
+                        chartType: 'line',
+                        data: [
+                            { month: '1月', value: 0 },
+                            { month: '2月', value: 0 },
+                            { month: '3月', value: 0 }
+                        ]
+                    },
+                    doubleRecordingData: {
+                        chartType: 'pie',
+                        data: [
+                            { name: '成功', value: 0 },
+                            { name: '失败', value: 0 }
+                        ]
+                    },
+                    renewalData: {
+                        chartType: 'bar',
+                        data: [
+                            { month: '1月', value: 0 },
+                            { month: '2月', value: 0 },
+                            { month: '3月', value: 0 }
+                        ]
+                    },
+                    preservationData: {
+                        chartType: 'line',
+                        data: [
+                            { month: '1月', value: 0 },
+                            { month: '2月', value: 0 },
+                            { month: '3月', value: 0 }
+                        ]
+                    },
+                    consultationComplaintData: {
+                        chartType: 'bar',
+                        data: [
+                            { type: '咨询', value: 0 },
+                            { type: '投诉', value: 0 }
+                        ]
+                    }
+                };
+            }
+
+            // 根据当前组填充表单
+            switch(group) {
+                case 'inbound':
+                    // 重要指标
+                    document.getElementById('connectionRate').value = groupData.importantMetrics?.connectionRate?.value || '';
+                    document.getElementById('satisfactionRate').value = groupData.importantMetrics?.satisfactionRate?.value || '';
+                    document.getElementById('connectionRateTrend').value = groupData.importantMetrics?.connectionRate?.trend || '';
+                    document.getElementById('satisfactionRateTrend').value = groupData.importantMetrics?.satisfactionRate?.trend || '';
+
+                    // 客户咨询情况
+                    document.getElementById('totalConsultation').value = groupData.consultation?.totalConsultation || '';
+                    document.getElementById('hotlineService').value = groupData.consultation?.hotlineService || '';
+                    document.getElementById('onlineService').value = groupData.consultation?.onlineService || '';
+                    document.getElementById('messageService').value = groupData.consultation?.messageService || '';
+                    document.getElementById('insuranceProcessing').value = groupData.consultation?.insuranceProcessing || '';
+                    document.getElementById('healthService').value = groupData.consultation?.healthService || '';
+                    document.getElementById('calculationReview').value = groupData.consultation?.calculationReview || '';
+
+                    // 人员工时利用情况
+                    document.getElementById('primaryWorkHours').value = groupData.staffWorkHours?.primaryWorkHours?.value || groupData.staffWorkHours?.primaryWorkHours || '';
+                    document.getElementById('supportWorkHours').value = groupData.staffWorkHours?.supportWorkHours?.value || groupData.staffWorkHours?.supportWorkHours || '';
+                    document.getElementById('trainingHours').value = groupData.staffWorkHours?.trainingHours?.value || groupData.staffWorkHours?.trainingHours || '';
+                    document.getElementById('breakTime').value = groupData.staffWorkHours?.breakTime?.value || groupData.staffWorkHours?.breakTime || '';
+
+                    // 咨询热点
+                    document.getElementById('hotTopic1Title').value = groupData.hotTopics?.hotTopic1?.title || '';
+                    document.getElementById('hotTopic1Count').value = groupData.hotTopics?.hotTopic1?.count || '';
+                    document.getElementById('hotTopic1Percentage').value = groupData.hotTopics?.hotTopic1?.percentage || '';
+
+                    document.getElementById('hotTopic2Title').value = groupData.hotTopics?.hotTopic2?.title || '';
+                    document.getElementById('hotTopic2Count').value = groupData.hotTopics?.hotTopic2?.count || '';
+                    document.getElementById('hotTopic2Percentage').value = groupData.hotTopics?.hotTopic2?.percentage || '';
+
+                    document.getElementById('hotTopic3Title').value = groupData.hotTopics?.hotTopic3?.title || '';
+                    document.getElementById('hotTopic3Count').value = groupData.hotTopics?.hotTopic3?.count || '';
+                    document.getElementById('hotTopic3Percentage').value = groupData.hotTopics?.hotTopic3?.percentage || '';
+
+                    // 特殊问题
+                    loadSpecialIssues(groupData.specialIssues);
+                    break;
+
+                case 'mobile-counter':
+                    // 视频业务
+                    document.getElementById('videoBusinessTotal').value = groupData.mobileCounter?.videoBusinessTotal || '';
+                    document.getElementById('videoBusinessCustomer').value = groupData.mobileCounter?.videoBusinessCustomer || '';
+                    document.getElementById('videoBusinessAgent').value = groupData.mobileCounter?.videoBusinessAgent || '';
+                    document.getElementById('videoBusinessCustomerTrend').value = groupData.mobileCounter?.videoBusinessCustomerTrend || '';
+                    document.getElementById('videoBusinessAgentTrend').value = groupData.mobileCounter?.videoBusinessAgentTrend || '';
+
+                    // 审核业务
+                    document.getElementById('auditTotal').value = groupData.mobileCounter?.auditTotal || '';
+                    document.getElementById('auditManual').value = groupData.mobileCounter?.auditManual || '';
+                    document.getElementById('auditElectronic').value = groupData.mobileCounter?.auditElectronic || '';
+                    document.getElementById('auditManualTrend').value = groupData.mobileCounter?.auditManualTrend || '';
+                    document.getElementById('auditElectronicTrend').value = groupData.mobileCounter?.auditElectronicTrend || '';
+
+                    // 单项业务
+                    document.getElementById('twoItemsNewTickets').value = groupData.mobileCounter?.twoItemsNewTickets || '';
+                    document.getElementById('twoItemsNewTicketsTrend').value = groupData.mobileCounter?.twoItemsNewTicketsTrend || '';
+                    document.getElementById('twoItemsVideoCall').value = groupData.mobileCounter?.twoItemsVideoCall || '';
+                    document.getElementById('twoItemsVideoCallTrend').value = groupData.mobileCounter?.twoItemsVideoCallTrend || '';
+
+                    // 异常运维
+                    document.getElementById('twoItemsSubmittedMaintenance').value = groupData.mobileCounter?.twoItemsSubmittedMaintenance || '';
+                    document.getElementById('twoItemsCompletedMaintenance').value = groupData.mobileCounter?.twoItemsCompletedMaintenance || '';
+                    document.getElementById('maintenanceCompletionRate').value = groupData.mobileCounter?.maintenanceCompletionRate || '';
+                    break;
+
+                case 'operation-center':
+                    // 运营作业中心主要包含图表数据
+                    document.getElementById('operationTypeChart').value = JSON.stringify(groupData.operationTypeData || {}, null, 2) || '';
+                    break;
+
+                case 'callback':
+                    // 回访主要包含图表数据
+                    document.getElementById('callbackChart').value = JSON.stringify(groupData.callbackData || {}, null, 2) || '';
+                    break;
+
+                case 'double-recording':
+                    // 双录主要包含图表数据
+                    document.getElementById('doubleRecordingChart').value = JSON.stringify(groupData.doubleRecordingData || {}, null, 2) || '';
+                    break;
+
+                case 'renewal':
+                    // 续期主要包含图表数据
+                    document.getElementById('renewalChart').value = JSON.stringify(groupData.renewalData || {}, null, 2) || '';
+                    break;
+
+                case 'preservation':
+                    // 保全主要包含图表数据
+                    document.getElementById('preservationChart').value = JSON.stringify(groupData.preservationData || {}, null, 2) || '';
+                    break;
+
+                case 'consultation-complaint':
+                    // 咨诉主要包含图表数据
+                    document.getElementById('consultationComplaintChart').value = JSON.stringify(groupData.consultationComplaintData || {}, null, 2) || '';
+                    break;
+            }
+        }
+
+        // 保存重要指标数据
+        function saveImportantMetricsData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                connectionRate: {
+                    value: parseFloat(document.getElementById('connectionRate').value) || 0,
+                    trend: parseFloat(document.getElementById('connectionRateTrend').value) || 0
+                },
+                satisfactionRate: {
+                    value: parseFloat(document.getElementById('satisfactionRate').value) || 0,
+                    trend: parseFloat(document.getElementById('satisfactionRateTrend').value) || 0
+                }
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 更新重要指标数据
+            currentData.importantMetrics = data;
+
+            // 确保数据结构完整
+            currentData = ensureDataStructure(currentData);
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('重要指标数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 保存咨询情况数据
+        function saveConsultationData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                totalConsultation: parseInt(document.getElementById('totalConsultation').value) || 0,
+                hotlineService: parseInt(document.getElementById('hotlineService').value) || 0,
+                onlineService: parseInt(document.getElementById('onlineService').value) || 0,
+                messageService: parseInt(document.getElementById('messageService').value) || 0,
+                insuranceProcessing: parseInt(document.getElementById('insuranceProcessing').value) || 0,
+                healthService: parseInt(document.getElementById('healthService').value) || 0,
+                calculationReview: parseInt(document.getElementById('calculationReview').value) || 0
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 更新咨询数据
+            currentData.consultation = data;
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('咨询情况数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 保存工时数据
+        function saveStaffWorkHoursData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                primaryWorkHours: { value: parseInt(document.getElementById('primaryWorkHours').value) || 0, label: '本职作业' },
+                supportWorkHours: { value: parseInt(document.getElementById('supportWorkHours').value) || 0, label: '支援作业' },
+                trainingHours: { value: parseInt(document.getElementById('trainingHours').value) || 0, label: '培训辅导' },
+                breakTime: { value: parseInt(document.getElementById('breakTime').value) || 0, label: '小休' }
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 更新工时数据
+            currentData.staffWorkHours = data;
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('工时数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 保存热点数据
+        function saveHotTopicsData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                hotTopic1: {
+                    title: document.getElementById('hotTopic1Title').value,
+                    count: parseInt(document.getElementById('hotTopic1Count').value) || 0,
+                    percentage: document.getElementById('hotTopic1Percentage').value
+                },
+                hotTopic2: {
+                    title: document.getElementById('hotTopic2Title').value,
+                    count: parseInt(document.getElementById('hotTopic2Count').value) || 0,
+                    percentage: document.getElementById('hotTopic2Percentage').value
+                },
+                hotTopic3: {
+                    title: document.getElementById('hotTopic3Title').value,
+                    count: parseInt(document.getElementById('hotTopic3Count').value) || 0,
+                    percentage: document.getElementById('hotTopic3Percentage').value
+                }
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 更新热点数据
+            currentData.hotTopics = data;
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('热点数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 保存呼入数据
+        function saveInboundData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                importantMetrics: {
+                    connectionRate: {
+                        value: parseFloat(document.getElementById('connectionRate').value) || 0,
+                        trend: parseFloat(document.getElementById('connectionRateTrend').value) || 0
+                    },
+                    satisfactionRate: {
+                        value: parseFloat(document.getElementById('satisfactionRate').value) || 0,
+                        trend: parseFloat(document.getElementById('satisfactionRateTrend').value) || 0
+                    }
+                },
+                consultation: {
+                    totalConsultation: parseInt(document.getElementById('totalConsultation').value) || 0,
+                    hotlineService: parseInt(document.getElementById('hotlineService').value) || 0,
+                    onlineService: parseInt(document.getElementById('onlineService').value) || 0,
+                    messageService: parseInt(document.getElementById('messageService').value) || 0,
+                    insuranceProcessing: parseInt(document.getElementById('insuranceProcessing').value) || 0,
+                    healthService: parseInt(document.getElementById('healthService').value) || 0,
+                    calculationReview: parseInt(document.getElementById('calculationReview').value) || 0
+                },
+                staffWorkHours: {
+                    primaryWorkHours: { value: parseInt(document.getElementById('primaryWorkHours').value) || 0, label: '本职作业' },
+                    supportWorkHours: { value: parseInt(document.getElementById('supportWorkHours').value) || 0, label: '支援作业' },
+                    trainingHours: { value: parseInt(document.getElementById('trainingHours').value) || 0, label: '培训辅导' },
+                    breakTime: { value: parseInt(document.getElementById('breakTime').value) || 0, label: '小休' }
+                },
+                hotTopics: {
+                    hotTopic1: {
+                        title: document.getElementById('hotTopic1Title').value,
+                        count: parseInt(document.getElementById('hotTopic1Count').value) || 0,
+                        percentage: document.getElementById('hotTopic1Percentage').value
+                    },
+                    hotTopic2: {
+                        title: document.getElementById('hotTopic2Title').value,
+                        count: parseInt(document.getElementById('hotTopic2Count').value) || 0,
+                        percentage: document.getElementById('hotTopic2Percentage').value
+                    },
+                    hotTopic3: {
+                        title: document.getElementById('hotTopic3Title').value,
+                        count: parseInt(document.getElementById('hotTopic3Count').value) || 0,
+                        percentage: document.getElementById('hotTopic3Percentage').value
+                    }
+                },
+                specialIssues: getSpecialIssuesFromFields()
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 合并呼入相关数据
+            Object.assign(currentData, data);
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('呼入数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 确保数据结构完整
+        function ensureDataStructure(data) {
+            const defaultStructure = {
+                importantMetrics: { connectionRate: '', satisfactionRate: '', connectionRateTrend: '', satisfactionRateTrend: '' },
+                consultation: { totalConsultation: '', hotlineService: '', onlineService: '', messageService: '', insuranceProcessing: '', healthService: '', calculationReview: '' },
+                staffWorkHours: { primaryWorkHours: { value: '', label: '本职作业' }, supportWorkHours: { value: '', label: '支援作业' }, trainingHours: { value: '', label: '培训辅导' }, breakTime: { value: '', label: '小休' } },
+                hotTopics: { hotTopic1: { title: '', count: '', percentage: '' }, hotTopic2: { title: '', count: '', percentage: '' }, hotTopic3: { title: '', count: '', percentage: '' } },
+                mobileCounter: {
+                    videoBusinessTotal: '', videoBusinessCustomer: '', videoBusinessAgent: '', videoBusinessCustomerTrend: '', videoBusinessAgentTrend: '',
+                    auditTotal: '', auditManual: '', auditElectronic: '', auditManualTrend: '', auditElectronicTrend: '',
+                    twoItemsNewTickets: '', twoItemsNewTicketsTrend: '', twoItemsVideoCall: '', twoItemsVideoCallTrend: '',
+                    twoItemsSubmittedMaintenance: '', twoItemsCompletedMaintenance: '', maintenanceCompletionRate: ''
+                },
+                operationTypeData: {},
+                callbackData: {},
+                doubleRecordingData: {},
+                renewalData: {},
+                preservationData: {},
+                consultationComplaintData: {},
+                specialIssues: []
+            };
+
+            // 补充缺失的顶层字段
+            for (const key in defaultStructure) {
+                if (!(key in data)) {
+                    data[key] = defaultStructure[key];
+                }
+            }
+            return data;
+        }
+
+        // 保存移动柜面数据
+        function saveMobileCounterData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            const data = {
+                videoBusinessTotal: parseInt(document.getElementById('videoBusinessTotal').value) || 0,
+                videoBusinessCustomer: parseInt(document.getElementById('videoBusinessCustomer').value) || 0,
+                videoBusinessAgent: parseInt(document.getElementById('videoBusinessAgent').value) || 0,
+                videoBusinessCustomerTrend: document.getElementById('videoBusinessCustomerTrend').value,
+                videoBusinessAgentTrend: document.getElementById('videoBusinessAgentTrend').value,
+                auditTotal: parseInt(document.getElementById('auditTotal').value) || 0,
+                auditManual: parseInt(document.getElementById('auditManual').value) || 0,
+                auditElectronic: parseInt(document.getElementById('auditElectronic').value) || 0,
+                auditManualTrend: document.getElementById('auditManualTrend').value,
+                auditElectronicTrend: document.getElementById('auditElectronicTrend').value,
+                twoItemsNewTickets: parseInt(document.getElementById('twoItemsNewTickets').value) || 0,
+                twoItemsNewTicketsTrend: document.getElementById('twoItemsNewTicketsTrend').value,
+                twoItemsVideoCall: parseInt(document.getElementById('twoItemsVideoCall').value) || 0,
+                twoItemsVideoCallTrend: document.getElementById('twoItemsVideoCallTrend').value,
+                twoItemsSubmittedMaintenance: parseInt(document.getElementById('twoItemsSubmittedMaintenance').value) || 0,
+                twoItemsCompletedMaintenance: parseInt(document.getElementById('twoItemsCompletedMaintenance').value) || 0,
+                maintenanceCompletionRate: document.getElementById('maintenanceCompletionRate').value
+            };
+
+            // 获取当前数据结构
+            let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+            // 更新移动柜面数据
+            currentData.mobileCounter = data;
+
+            // 确保数据结构完整
+            currentData = ensureDataStructure(currentData);
+
+            // 保存到数据管理器
+            window.dataManager.setPeriodData(timePeriod, currentData);
+
+            alert('移动柜面数据已保存！');
+            updateLastUpdateTime();
+        }
+
+        // 保存运营作业中心数据
+        function saveOperationCenterData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('operationTypeChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新运营作业中心数据
+                currentData.operationTypeData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('运营作业中心数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请检查JSON格式是否正确！');
+            }
+        }
+
+        // 保存回访数据
+        function saveCallbackData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('callbackChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新回访数据
+                currentData.callbackData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('回访数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请检查JSON格式是否正确！');
+            }
+        }
+
+        // 保存双录数据
+        function saveDoubleRecordingData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('doubleRecordingChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新双录数据
+                currentData.doubleRecordingData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('双录数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请检查JSON格式是否正确！');
+            }
+        }
+
+        // 保存续期数据
+        function saveRenewalData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('renewalChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新续期数据
+                currentData.renewalData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('续期数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请检查JSON格式是否正确！');
+            }
+        }
+
+        // 保存保全数据
+        function savePreservationData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('preservationChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新保全数据
+                currentData.preservationData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('保全数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请检查JSON格式是否正确！');
+            }
+        }
+
+        // 保存咨诉数据
+        function saveConsultationComplaintData() {
+            const timePeriod = document.getElementById('timePeriodSelect').value;
+            try {
+                const chartData = document.getElementById('consultationComplaintChart').value;
+                const data = chartData ? JSON.parse(chartData) : {};
+
+                // 获取当前数据结构
+                let currentData = window.dataManager.getPeriodData(timePeriod) || {};
+
+                // 更新咨诉数据
+                currentData.consultationComplaintData = data;
+
+                // 保存到数据管理器
+                window.dataManager.setPeriodData(timePeriod, currentData);
+
+                alert('咨诉数据已保存！');
+                updateLastUpdateTime();
+            } catch (e) {
+                alert('图表数据格式错误，请 check JSON格式是否正确！');
+            }
+        }
+
+        // 更新最后更新时间
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('zh-CN');
+            document.getElementById('lastUpdateTime').textContent = timeString;
+        }
+
+        // 更新时间周期选项
+        function updateTimePeriodOptions() {
+            const timePeriodSelect = document.getElementById('timePeriodSelect');
+
+            // 清空现有选项
+            timePeriodSelect.innerHTML = '';
+
+            // 获取所有时间周期
+            const timePeriods = window.dataManager.getTimePeriods();
+
+            // 添加时间周期选项
+            timePeriods.forEach(period => {
+                const option = document.createElement('option');
+                option.value = period;
+
+                // 根据时间周期格式生成显示文本
+                if (period === '2026-year') {
+                    option.text = '2026年全年';
+                } else if (period.includes('-')) {
+                    const [year, month] = period.split('-');
+                    if (month === '01') {
+                        option.text = `${year}年1月`;
+                    } else if (month === '02') {
+                        option.text = `${year}年2月`;
+                    } else if (month === '03') {
+                        option.text = `${year}年3月`;
+                    } else if (month === '04') {
+                        option.text = `${year}年4月`;
+                    } else if (month === '05') {
+                        option.text = `${year}年5月`;
+                    } else if (month === '06') {
+                        option.text = `${year}年6月`;
+                    } else if (month === '07') {
+                        option.text = `${year}年7月`;
+                    } else if (month === '08') {
+                        option.text = `${year}年8月`;
+                    } else if (month === '09') {
+                        option.text = `${year}年9月`;
+                    } else if (month === '10') {
+                        option.text = `${year}年10月`;
+                    } else if (month === '11') {
+                        option.text = `${year}年11月`;
+                    } else if (month === '12') {
+                        option.text = `${year}年12月`;
+                    } else {
+                        option.text = `${year}年${month}月`;
+                    }
+                } else {
+                    option.text = period;
+                }
+
+                timePeriodSelect.appendChild(option);
+            });
+
+            // 如果没有时间周期，添加默认选项
+            if (timePeriods.length === 0) {
+                const option = document.createElement('option');
+                option.value = '2026-01';
+                option.text = '2026年1月';
+                timePeriodSelect.appendChild(option);
+            }
+
+            // 如果当前没有选中项，选择第一个
+            if (timePeriodSelect.options.length > 0 && !timePeriodSelect.value) {
+                timePeriodSelect.selectedIndex = 0;
+            }
+        }
+
+        // 添加新的时间周期
+        function addNewTimePeriod() {
+            const timePeriod = prompt('请输入新的时间周期 (格式: YYYY-MM，例如 2026-03) 或 YYYY-year (例如 2026-year):');
+
+            if (!timePeriod) {
+                return; // 用户取消
+            }
+
+            // 验证输入格式
+            const validFormat = /^(20[2-9]\d-[0-1]?[0-9]|20[2-9]\d-year)$/;
+            if (!validFormat.test(timePeriod)) {
+                alert('时间周期格式不正确！请使用格式: YYYY-MM (如 2026-03) 或 YYYY-year (如 2026-year)');
+                return;
+            }
+
+            // 检查时间周期是否已存在
+            if (window.dataManager.getPeriodData(timePeriod)) {
+                alert('该时间周期已存在！');
+                return;
+            }
+
+            // 创建默认数据结构
+            const defaultData = {
+                importantMetrics: {
+                    connectionRate: { value: 99.00, trend: 0.0 },
+                    satisfactionRate: { value: 98.00, trend: 0.0 }
+                },
+                consultation: {
+                    totalConsultation: 0,
+                    hotlineService: 0,
+                    onlineService: 0,
+                    messageService: 0,
+                    insuranceProcessing: 0,
+                    healthService: 0,
+                    calculationReview: 0,
+                    consultationData: [
+                        { month: '1月', value: 0 },
+                        { month: '2月', value: 0 },
+                        { month: '3月', value: 0 }
+                    ]
+                },
+                staffWorkHours: {
+                    primaryWorkHours: { value: 50, label: '本职作业' },
+                    supportWorkHours: { value: 35, label: '支援作业' },
+                    trainingHours: { value: 10, label: '培训辅导' },
+                    breakTime: { value: 5, label: '小休' }
+                },
+                hotTopics: {
+                    hotTopic1: { title: '', count: 0, percentage: '0%' },
+                    hotTopic2: { title: '', count: 0, percentage: '0%' },
+                    hotTopic3: { title: '', count: 0, percentage: '0%' }
+                },
+                mobileCounter: {
+                    videoBusinessTotal: 0,
+                    videoBusinessCustomer: 0,
+                    videoBusinessAgent: 0,
+                    videoBusinessCustomerTrend: '--',
+                    videoBusinessAgentTrend: '--',
+                    auditTotal: 0,
+                    auditManual: 0,
+                    auditElectronic: 0,
+                    auditManualTrend: '--',
+                    auditElectronicTrend: '--',
+                    twoItemsNewTickets: 0,
+                    twoItemsNewTicketsTrend: '--',
+                    twoItemsVideoCall: 0,
+                    twoItemsVideoCallTrend: '--',
+                    twoItemsSubmittedMaintenance: 0,
+                    twoItemsCompletedMaintenance: 0,
+                    maintenanceCompletionRate: '0%'
+                },
+                specialIssues: [
+                    "暂无特殊问题"
+                ],
+                operationTypeData: {
+                    chartType: 'bar',
+                    data: [
+                        { name: '类型A', value: 0 },
+                        { name: '类型B', value: 0 },
+                        { name: '类型C', value: 0 }
+                    ]
+                },
+                callbackData: {
+                    chartType: 'line',
+                    data: [
+                        { month: '1月', value: 0 },
+                        { month: '2月', value: 0 },
+                        { month: '3月', value: 0 }
+                    ]
+                },
+                doubleRecordingData: {
+                    chartType: 'pie',
+                    data: [
+                        { name: '成功', value: 0 },
+                        { name: '失败', value: 0 }
+                    ]
+                },
+                renewalData: {
+                    chartType: 'bar',
+                    data: [
+                        { month: '1月', value: 0 },
+                        { month: '2月', value: 0 },
+                        { month: '3月', value: 0 }
+                    ]
+                },
+                preservationData: {
+                    chartType: 'line',
+                    data: [
+                        { month: '1月', value: 0 },
+                        { month: '2月', value: 0 },
+                        { month: '3月', value: 0 }
+                    ]
+                },
+                consultationComplaintData: {
+                    chartType: 'bar',
+                    data: [
+                        { type: '咨询', value: 0 },
+                        { type: '投诉', value: 0 }
+                    ]
+                }
+            };
+
+            // 添加新的时间周期数据
+            const success = window.dataManager.addTimePeriod(timePeriod, defaultData);
+
+            if (success) {
+                alert(`时间周期 ${timePeriod} 已成功添加！`);
+
+                // 更新时间周期选择器
+                updateTimePeriodOptions();
+
+                // 选择新添加的时间周期
+                document.getElementById('timePeriodSelect').value = timePeriod;
+
+                // 显示当前选择的数据组
+                const groupSelect = document.getElementById('groupSelect');
+                showDataSection(groupSelect.value);
+            } else {
+                alert('添加时间周期失败！');
+            }
+        }
+
+        // 添加特殊问题字段
+        function addSpecialIssueField(issueText = '') {
+            const container = document.getElementById('specialIssuesContainer');
+
+            const fieldDiv = document.createElement('div');
+            fieldDiv.className = 'special-issue-field';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'special-issue-input';
+            input.placeholder = '输入特殊问题...';
+            input.value = issueText;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-btn';
+            removeBtn.textContent = '删除';
+            removeBtn.onclick = function() {
+                container.removeChild(fieldDiv);
+            };
+
+            fieldDiv.appendChild(input);
+            fieldDiv.appendChild(removeBtn);
+            container.appendChild(fieldDiv);
+        }
+
+        // 加载特殊问题到动态字段
+        function loadSpecialIssues(issues) {
+            const container = document.getElementById('specialIssuesContainer');
+            container.innerHTML = ''; // 清空现有字段
+
+            if (issues && Array.isArray(issues) && issues.length > 0) {
+                issues.forEach(issue => {
+                    addSpecialIssueField(issue);
+                });
+            } else {
+                // 如果没有特殊问题，添加一个空字段
+                addSpecialIssueField();
+            }
+        }
+
+        // 从动态字段获取特殊问题数组
+        function getSpecialIssuesFromFields() {
+            const fields = document.querySelectorAll('#specialIssuesContainer .special-issue-field .special-issue-input');
+            const issues = [];
+
+            fields.forEach(field => {
+                if (field.value.trim() !== '') {
+                    issues.push(field.value.trim());
+                }
+            });
+
+            return issues;
+        }
+
+        // 下载当前所有数据
+        function downloadCurrentData() {
+            if (window.dataManager && typeof window.dataManager.downloadDataFile === 'function') {
+                window.dataManager.downloadDataFile();
+                alert('数据文件已下载！');
+            } else {
+                alert('数据管理器未正确加载，无法导出数据。');
+            }
+        }
+    </script>
+</body>
+</html>
